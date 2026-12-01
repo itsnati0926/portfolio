@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nati's Bakery | Weekly Specialty Treats & Artisan Recipes</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        choco: {
+                            50: '#FDF8F6',
+                            100: '#F2E8E5',
+                            500: '#8C5A4C',
+                            800: '#4A2E2B',
+                            900: '#2C1810',
+                        },
+                        babypink: {
+                            50: '#FFF5F7',
+                            100: '#FFF0F5',
+                            200: '#FFD1DC',
+                            300: '#F8A5C2',
+                            400: '#F472B6',
+                            500: '#EC4899',
+                        },
+                        emeraldgreen: {
+                            50: '#F0FDF4',
+                            100: '#E8F5E9',
+                            600: '#1B5E20',
+                            800: '#0F382C',
+                            900: '#08251D',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom styles & subtle animations */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 209, 220, 0.4);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #FFF0F5;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #F8A5C2;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #0F382C;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-choco-900 text-choco-900 font-sans antialiased selection:bg-babypink-300 selection:text-choco-900 min-h-full flex flex-col">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-emeraldgreen-800 text-babypink-100 text-xs sm:text-sm font-semibold tracking-wider py-2.5 px-4 text-center border-b border-emeraldgreen-600 flex items-center justify-center gap-2">
+        <span class="bg-babypink-300 text-choco-900 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">NEW DROP</span>
+        <span>✨ Fresh Weekly Specialty Menu is Live! Explore Recipes & Custom Box Picker Below.</span>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-choco-900/95 backdrop-blur-md border-b border-choco-800 text-babypink-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-babypink-300 to-babypink-100 flex items-center justify-center text-choco-900 font-black text-xl shadow-lg border-2 border-emeraldgreen-800">
+                        NB
+                    </div>
+                    <div>
+                        <span class="font-serif text-2xl font-bold tracking-tight text-babypink-100 block leading-none">Nati's<span class="text-babypink-300"> Bakery</span></span>
+                        <span class="text-[10px] font-bold tracking-widest text-emeraldgreen-100 uppercase">Artisan Bakery & Vault</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Search & Quick Actions -->
+                <div class="hidden md:flex items-center gap-4 flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-choco-500 text-sm"></i>
+                        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search recipes (e.g. pistachios, brioche, velvet)..." 
+                               class="w-full bg-choco-800/80 text-babypink-100 placeholder-choco-500 text-sm rounded-full pl-10 pr-4 py-2 border border-choco-800 focus:outline-none focus:border-babypink-300 focus:ring-1 focus:ring-babypink-300 transition-all">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleFavoritesView()" class="relative bg-choco-800 hover:bg-choco-800/80 text-babypink-200 p-2.5 rounded-full border border-choco-800 transition" title="Saved Recipes">
+                        <i class="fa-solid fa-bookmark text-lg"></i>
+                        <span id="favCountBadge" class="hidden absolute -top-1 -right-1 bg-emeraldgreen-600 text-babypink-100 text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center border-2 border-choco-900">0</span>
+                    </button>
+                    
+                    <button onclick="openBoxModal()" class="relative bg-gradient-to-r from-babypink-300 to-babypink-200 hover:from-babypink-400 hover:to-babypink-300 text-choco-900 font-bold px-4 py-2.5 rounded-full shadow-md text-sm flex items-center gap-2 border border-babypink-100 transition transform active:scale-95">
+                        <i class="fa-solid fa-box-open text-emeraldgreen-800"></i>
+                        <span class="hidden sm:inline">Weekly Box</span>
+                        <span id="boxCountBadge" class="bg-emeraldgreen-800 text-babypink-100 text-xs px-2 py-0.5 rounded-full font-black">0/4</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Search Bar -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-choco-500 text-sm"></i>
+                    <input type="text" id="mobileSearchInput" onkeyup="handleMobileSearch()" placeholder="Search treats..." 
+                           class="w-full bg-choco-800 text-babypink-100 placeholder-choco-500 text-sm rounded-full pl-10 pr-4 py-2 border border-choco-800 focus:outline-none focus:border-babypink-300">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Body -->
+    <main class="flex-grow">
+        
+        <!-- Hero Section -->
+        <section class="relative bg-gradient-to-b from-choco-900 via-choco-800 to-choco-900 py-12 lg:py-16 overflow-hidden border-b border-choco-800">
+            <!-- Decorative Accent SVGs -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emeraldgreen-800/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-babypink-300/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                        <div class="inline-flex items-center gap-2 bg-emeraldgreen-800/80 border border-emeraldgreen-600 text-emeraldgreen-100 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-inner">
+                            <i class="fa-solid fa-wand-magic-sparkles text-babypink-300"></i> Artisanal Bakery & Recipe Treasury
+                        </div>
+                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-babypink-100 leading-tight">
+                            Indulgent Treats, <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-babypink-300 via-babypink-200 to-emeraldgreen-100">Crafted to Perfection.</span>
+                        </h1>
+                        <p class="text-choco-100/90 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+                            Discover our famous rotating weekly menu featuring gourmet cookies, fudgy brownies, artisanal breads, fluffy donuts, decadent cakes, and traditional warm arepas. Master each recipe with deep ingredient science!
+                        </p>
+                        
+                        <!-- Hero Quick Stats -->
+                        <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-8 text-babypink-100 text-xs sm:text-sm">
+                            <div class="flex items-center gap-2 bg-choco-800/60 border border-choco-500/30 px-3 py-2 rounded-xl">
+                                <i class="fa-solid fa-cookie-bite text-babypink-300 text-lg"></i>
+                                <span><strong>7 Core</strong> Categories</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-choco-800/60 border border-choco-500/30 px-3 py-2 rounded-xl">
+                                <i class="fa-solid fa-mortar-pestle text-emeraldgreen-100 text-lg"></i>
+                                <span><strong>Full Ingredient</strong> Science</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-choco-800/60 border border-choco-500/30 px-3 py-2 rounded-xl">
+                                <i class="fa-solid fa-box-archive text-babypink-300 text-lg"></i>
+                                <span><strong>Custom Box</strong> Builder</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hero Spotlight Card Carousel / Display -->
+                    <div class="lg:col-span-5">
+                        <div class="relative bg-gradient-to-br from-choco-800 to-choco-900 rounded-3xl p-6 border-2 border-babypink-300/30 shadow-2xl overflow-hidden group">
+                            <div class="absolute top-3 right-3 bg-emeraldgreen-800 text-babypink-100 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-emeraldgreen-600">
+                                Menu Spotlight
+                            </div>
+                            
+                            <div class="space-y-4 pt-4 text-center">
+                                <div class="relative w-48 h-48 mx-auto rounded-full bg-gradient-to-tr from-babypink-300 to-emeraldgreen-600 p-1 shadow-inner transition transform group-hover:scale-105 duration-300">
+                                    <div class="w-full h-full rounded-full bg-choco-900 flex items-center justify-center overflow-hidden border-4 border-choco-800">
+                                        <span id="spotlightEmoji" class="text-7xl">🍪</span>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <span id="spotlightCategory" class="text-xs font-bold uppercase tracking-widest text-emeraldgreen-100">Signature Cookie</span>
+                                    <h3 id="spotlightTitle" class="font-serif text-2xl font-bold text-babypink-100">Pink Velvet Sugar Cookie</h3>
+                                    <p id="spotlightDesc" class="text-xs text-choco-100/80 px-4 line-clamp-2">Soft-baked vanilla cake batter cookie swirled with rich cream cheese frosting & velvety crumbs.</p>
+                                </div>
+
+                                <div class="pt-2 flex justify-center gap-3">
+                                    <button id="spotlightViewBtn" onclick="openRecipeModal('cookie-1')" class="bg-babypink-300 hover:bg-babypink-400 text-choco-900 font-bold px-5 py-2 rounded-full text-xs transition shadow-md">
+                                        View Full Recipe
+                                    </button>
+                                    <button id="spotlightAddBoxBtn" onclick="addToBox('cookie-1')" class="bg-emeraldgreen-800 hover:bg-emeraldgreen-600 text-babypink-100 font-bold px-4 py-2 rounded-full text-xs transition border border-emeraldgreen-600">
+                                        + Add to Box
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Filter Tabs & Dietary Filter Section -->
+                <!-- Category Buttons (7 Core Categories) -->
+                <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-2 pt-1">
+                    <button onclick="setCategory('all')" class="cat-tab active flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-babypink-300 bg-babypink-300 text-choco-900 shadow">
+                        <i class="fa-solid fa-utensils"></i> All Bakery Treats
+                    </button>
+                    <button onclick="setCategory('cookies')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-cookie text-babypink-300"></i> Cookies
+                    </button>
+                    <button onclick="setCategory('brownies')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-square text-babypink-300"></i> Brownies
+                    </button>
+                    <button onclick="setCategory('flan')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-[custard] fa-spoon text-babypink-300"></i> Artisanal Flans
+                    </button>
+                    <button onclick="setCategory('bread')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-bread-slice text-babypink-300"></i> Breads
+                    </button>
+                    <button onclick="setCategory('donuts')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-circle-notch text-babypink-300"></i> Donuts
+                    </button>
+                    <button onclick="setCategory('cakes')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-cake-candles text-babypink-300"></i> Cakes
+                    </button>
+                    <button onclick="setCategory('arepas')" class="cat-tab flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition border border-choco-800 bg-choco-800 text-babypink-200 hover:border-babypink-300">
+                        <i class="fa-solid fa-sun text-babypink-300"></i> Dominican Arepas
+                    </button>
+                </div>
+
+                <!-- Dietary Filter Pills -->
+                <div class="flex items-center justify-between gap-4 text-xs pt-1 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-choco-500 font-semibold uppercase tracking-wider text-[11px]"><i class="fa-solid fa-filter mr-1"></i> Dietary:</span>
+                        <button onclick="toggleDietFilter('gf')" id="diet-gf" class="diet-btn bg-choco-800/60 hover:bg-choco-800 text-babypink-200 border border-choco-800 px-3 py-1 rounded-full font-medium transition">Gluten-Free</button>
+                        <button onclick="toggleDietFilter('vegan')" id="diet-vegan" class="diet-btn bg-choco-800/60 hover:bg-choco-800 text-babypink-200 border border-choco-800 px-3 py-1 rounded-full font-medium transition">Vegan</button>
+                        <button onclick="toggleDietFilter('nf')" id="diet-nf" class="diet-btn bg-choco-800/60 hover:bg-choco-800 text-babypink-200 border border-choco-800 px-3 py-1 rounded-full font-medium transition">Nut-Free</button>
+                        <button onclick="toggleDietFilter('df')" id="diet-df" class="diet-btn bg-choco-800/60 hover:bg-choco-800 text-babypink-200 border border-choco-800 px-3 py-1 rounded-full font-medium transition">Dairy-Free</button>
+                    </div>
+                    <div class="text-babypink-200/80 font-medium">
+                        Showing <span id="itemCount" class="font-bold text-babypink-300">12</span> items
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Product Cards Grid -->
+        <section class="py-12 bg-choco-900 min-h-[600px]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Cards Container -->
+                <div id="treatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic Treats Rendered via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden text-center py-16 space-y-4">
+                    <div class="w-20 h-20 mx-auto bg-choco-800 rounded-full flex items-center justify-center text-4xl text-babypink-300 border border-choco-800">
+                        🍪
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-babypink-100">No Matching Treats Found</h3>
+                    <p class="text-choco-500 max-w-md mx-auto text-sm">We couldn't find anything that matches your current search or dietary filters. Try clearing your filters!</p>
+                    <button onclick="resetFilters()" class="bg-babypink-300 text-choco-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-babypink-400 transition">
+                        Reset All Filters
+                    </button>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-choco-900 text-babypink-200 border-t border-choco-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-4 md:col-span-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-babypink-300 text-choco-900 font-black flex items-center justify-center text-lg">NB</div>
+                    <span class="font-serif text-2xl font-bold text-babypink-100">Nati's Bakery</span>
+                </div>
+                <p class="text-xs text-choco-100/70 max-w-sm leading-relaxed">
+                    Bringing warm bakery vibes, gourmet weekly flavors, and detailed culinary ingredient science straight to your home kitchen. Inspired by iconic soft-baked treat shops worldwide.
+                </p>
+                <div class="flex items-center gap-4 text-emeraldgreen-100">
+                    <span class="w-3 h-3 rounded-full bg-emeraldgreen-600 inline-block animate-pulse"></span>
+                    <span class="text-xs font-semibold">Kitchen Open Daily &bull; Rotating Weekly Menu</span>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <h4 class="font-serif text-sm font-bold text-babypink-100 uppercase tracking-wider">Treat Categories</h4>
+                <ul class="space-y-2 text-choco-100/80">
+                    <li><a href="#" onclick="setCategory('cookies')" class="hover:text-babypink-300 transition">Specialty Cookies</a></li>
+                    <li><a href="#" onclick="setCategory('brownies')" class="hover:text-babypink-300 transition">Fudge Brownies</a></li>
+                    <li><a href="#" onclick="setCategory('flan')" class="hover:text-babypink-300 transition">Artisanal Flans</a></li>
+                    <li><a href="#" onclick="setCategory('bread')" class="hover:text-babypink-300 transition">Artisanal Breads</a></li>
+                    <li><a href="#" onclick="setCategory('donuts')" class="hover:text-babypink-300 transition">Gourmet Donuts</a></li>
+                    <li><a href="#" onclick="setCategory('cakes')" class="hover:text-babypink-300 transition">Layered Cakes</a></li>
+                    <li><a href="#" onclick="setCategory('arepas')" class="hover:text-babypink-300 transition">Dominican Arepas & Arepitas</a></li>
+                </ul>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <h4 class="font-serif text-sm font-bold text-babypink-100 uppercase tracking-wider">Bakery Vault</h4>
+                <p class="text-choco-100/70 leading-relaxed">
+                    Have questions about flour protein ratios or butter temperatures? Save recipes to your favorites for instant printable cards!
+                </p>
+                <div class="pt-2 flex gap-3 text-lg text-babypink-300">
+                    <a href="#" class="hover:text-emeraldgreen-100 transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="hover:text-emeraldgreen-100 transition" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="#" class="hover:text-emeraldgreen-100 transition" aria-label="Pinterest"><i class="fa-brands fa-pinterest"></i></a>
+                    <a href="#" class="hover:text-emeraldgreen-100 transition" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-choco-800 text-center text-xs text-choco-500">
+            &copy; 2026 Nati's Bakery & Recipe Vault. All rights reserved. Made with sweet chocolate, pink velvet & emerald green love.
+        </div>
+    </footer>
+
+    <!-- Recipe Detail Modal / Drawer -->
+    <div id="recipeModal" class="fixed inset-0 z-50 hidden bg-choco-900/80 backdrop-blur-md flex justify-center items-center p-4 overflow-y-auto">
+        <div class="bg-choco-900 border-2 border-babypink-300/40 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl relative text-babypink-100 my-8">
+            
+            <!-- Sticky Close Bar -->
+            <div class="sticky top-0 z-20 bg-choco-900/90 backdrop-blur border-b border-choco-800 px-6 py-4 flex items-center justify-between">
+                <span id="modalCategoryBadge" class="bg-emeraldgreen-800 text-babypink-100 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border border-emeraldgreen-600">Category</span>
+                <div class="flex items-center gap-3">
+                    <button id="modalFavBtn" onclick="" class="bg-choco-800 hover:bg-choco-800/80 text-babypink-200 px-3 py-1.5 rounded-full text-xs font-bold border border-choco-800 flex items-center gap-1.5 transition">
+                        <i class="fa-regular fa-bookmark"></i> <span>Save</span>
+                    </button>
+                    <button onclick="printRecipe()" class="bg-choco-800 hover:bg-choco-800/80 text-babypink-200 px-3 py-1.5 rounded-full text-xs font-bold border border-choco-800 flex items-center gap-1.5 transition" title="Print Recipe">
+                        <i class="fa-solid fa-print"></i> <span>Print</span>
+                    </button>
+                    <button onclick="closeRecipeModal()" class="w-8 h-8 rounded-full bg-choco-800 hover:bg-babypink-300 hover:text-choco-900 text-babypink-200 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body Printable Region -->
+            <div id="printableRecipeArea" class="p-6 sm:p-8 space-y-8">
+                
+                <!-- Header Banner -->
+                <div class="flex flex-col md:flex-row items-center gap-6 pb-6 border-b border-choco-800">
+                    <div id="modalEmojiBg" class="w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-gradient-to-tr from-babypink-300 to-babypink-100 flex items-center justify-center text-6xl shadow-inner shrink-0 border-4 border-emeraldgreen-800">
+                        🍪
+                    </div>
+                    <div class="space-y-3 text-center md:text-left flex-grow">
+                        <h2 id="modalTitle" class="font-serif text-3xl sm:text-4xl font-extrabold text-babypink-100 leading-tight">Title Here</h2>
+                        <p id="modalDescription" class="text-choco-100/90 text-sm sm:text-base leading-relaxed">Description goes here...</p>
+                        
+                        <!-- Quick Recipe Metadata -->
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs font-medium pt-2">
+                            <div class="bg-choco-800/80 border border-choco-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-regular fa-clock text-babypink-300"></i> Prep: <span id="modalPrepTime" class="font-bold text-babypink-100">20 mins</span>
+                            </div>
+                            <div class="bg-choco-800/80 border border-choco-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-fire text-babypink-300"></i> Bake/Cook: <span id="modalBakeTime" class="font-bold text-babypink-100">12 mins</span>
+                            </div>
+                            <div class="bg-choco-800/80 border border-choco-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-chart-line text-emeraldgreen-100"></i> Difficulty: <span id="modalDifficulty" class="font-bold text-emeraldgreen-100">Easy</span>
+                            </div>
+                            <div class="bg-choco-800/80 border border-choco-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                                <i class="fa-solid fa-utensils text-babypink-300"></i> Yield: <span id="modalYield" class="font-bold text-babypink-100">6 Large Bakery Treats</span>
+                            </div>
+                        </div>
+
+                        <div id="modalDietaryBadges" class="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
+                            <!-- Tags injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deep Ingredient Science & Breakdown -->
+                <div class="space-y-4">
+                    <h3 class="font-serif text-xl font-bold text-babypink-100 flex items-center gap-2">
+                        <i class="fa-solid fa-flask text-emeraldgreen-100"></i> Ingredient Breakdown & Culinary Chemistry
+                    </h3>
+                    <div id="modalIngredientsScience" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Science Cards injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Step by Step Instructions -->
+                <div class="space-y-4">
+                    <h3 class="font-serif text-xl font-bold text-babypink-100 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-babypink-300"></i> Step-by-Step Baking Masterclass
+                    </h3>
+                    <ol id="modalSteps" class="space-y-4">
+                        <!-- Steps injected via JS -->
+                    </ol>
+                </div>
+
+                <!-- Baker Pro Tip Callout -->
+                <div class="bg-gradient-to-r from-emeraldgreen-900 to-emeraldgreen-800 border-l-4 border-emeraldgreen-600 rounded-2xl p-5 text-xs sm:text-sm text-babypink-100 space-y-2 shadow-lg">
+                    <div class="flex items-center gap-2 font-bold text-emeraldgreen-100 uppercase tracking-wider text-xs">
+                        <i class="fa-solid fa-lightbulb text-babypink-300 text-base"></i> Nati's Baker Pro Tip
+                    </div>
+                    <p id="modalProTip" class="leading-relaxed text-babypink-100/90">Pro tip text goes here...</p>
+                </div>
+
+            </div>
+
+            <!-- Footer Action in Modal -->
+            <div class="bg-choco-800/80 px-6 py-4 border-t border-choco-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="text-xs text-choco-100/80">
+                    Rate this recipe: 
+                    <span class="text-babypink-300 cursor-pointer text-sm ml-1" onclick="rateCurrentRecipe(5)">★★★★★</span>
+                </div>
+                <button id="modalBoxAddBtn" onclick="" class="bg-babypink-300 hover:bg-babypink-400 text-choco-900 font-bold px-6 py-2 rounded-full text-xs transition shadow-md">
+                    + Add to Weekly Box Picker
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Weekly Box Builder Modal -->
+    <div id="boxModal" class="fixed inset-0 z-50 hidden bg-choco-900/85 backdrop-blur-md flex justify-center items-center p-4">
+        <div class="bg-choco-900 border-2 border-babypink-300/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative text-babypink-100">
+            
+            <div class="flex items-center justify-between border-b border-choco-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-babypink-300 text-choco-900 flex items-center justify-center font-black text-xl">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-2xl font-bold text-babypink-100 leading-none">Weekly Bakery Box</h3>
+                        <p class="text-xs text-choco-100/70 pt-1">Build your dream 4-pack or 6-pack box of treats</p>
+                    </div>
+                </div>
+                <button onclick="closeBoxModal()" class="w-8 h-8 rounded-full bg-choco-800 hover:bg-babypink-300 hover:text-choco-900 text-babypink-200 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Box Capacity & Visual Slots -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span>Box Selection Status (<span id="boxFilledCount">0</span>/6 Slots)</span>
+                    <button onclick="clearBox()" class="text-babypink-300 hover:underline">Clear Box</button>
+                </div>
+
+                <div id="boxSlotsGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                    <!-- 6 Slots Rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Box Item List & Summary -->
+            <div class="space-y-3 bg-choco-800/50 p-4 rounded-2xl border border-choco-800">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emeraldgreen-100">Items in your Box:</h4>
+                <div id="boxItemsList" class="space-y-2 text-xs max-h-40 overflow-y-auto custom-scrollbar">
+                    <p class="text-choco-500 italic">Your box is currently empty! Add treats from the menu below.</p>
+                </div>
+            </div>
+
+            <!-- Box Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <div class="text-xs text-choco-100/80 text-center sm:text-left">
+                    <span class="font-bold text-babypink-200">Nati's Bakery Guarantee:</span> Baked fresh every morning with 100% natural butter & single-origin ingredients.
+                </div>
+                <button onclick="finishBoxSelection()" class="w-full sm:w-auto bg-gradient-to-r from-babypink-300 to-babypink-200 hover:from-babypink-400 hover:to-babypink-300 text-choco-900 font-extrabold px-6 py-3 rounded-full text-xs shadow-lg transition transform active:scale-95">
+                    Confirm & Save Box Selection
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-emeraldgreen-800 border border-emeraldgreen-600 text-babypink-100 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-babypink-300 text-lg"></i>
+        <span id="toastMsg" class="text-xs font-bold">Item added to box!</span>
+    </div>
+
+    <!-- JAVASCRIPT DATA & LOGIC -->
+    <script>
+        // Database of Bakery Treats across 6 Categories with detailed ingredient science
+        const treatsData = [
+            // COOKIES
+            {
+                id: 'cookie-1',
+                category: 'cookies',
+                name: 'Pink Velvet Sugar Cookie',
+                emoji: '🍪',
+                subtitle: 'Vanilla cake batter base with thick whipped cream cheese icing',
+                description: 'Our iconic signature pink velvet cookie! Soft-baked and thick with a tender cake-like crumb, topped with a generous swirl of real vanilla cream cheese frosting and fine velvet cake crumbs.',
+                prepTime: '20 mins',
+                bakeTime: '11 mins',
+                difficulty: 'Easy',
+                yield: '6 Jumbo Cookies',
+                ratings: 4.9,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Cake Flour & AP Flour Blend', role: 'Provides that signature Crumbl-like tender cakey texture without leaking excess grease.' },
+                    { item: 'Real Cream Cheese frosting', role: 'Tarts up the sweetness, pairing perfectly with vanilla extract and pink velvet notes.' },
+                    { item: 'Cornstarch (1 tsp)', role: 'Inhibits gluten development to yield an ultra-soft, melt-in-your-mouth bite.' },
+                    { item: 'Unsalted European Butter', role: 'High fat content ensures a rich, buttery flavor and sturdy texture.' }
+                ],
+                steps: [
+                    'Cream cold cubed butter with granulated and powdered sugar until smooth and pale.',
+                    'Add room temperature eggs and vanilla bean paste; mix just until combined.',
+                    'Whisk together dry ingredients (flour, cornstarch, baking powder, pinch of salt) and fold in softly.',
+                    'Scoop into 4.5 oz oversized balls, chill for 30 minutes, and bake at 350°F (175°C) for 11 minutes.',
+                    'Cool completely before piping thick circular swirls of pink-tinted cream cheese frosting.'
+                ],
+                proTip: 'Do not overbake! The centers should look slightly under-set when taking them out; they finish setting on the warm baking sheet.'
+            },
+            {
+                id: 'cookie-2',
+                category: 'cookies',
+                name: 'Chocolate Chunk Lava Cookie',
+                emoji: '🍫',
+                subtitle: 'Rich dark cocoa cookie oozing with warm chocolate fudge lava',
+                description: 'A decadent dark chocolate cookie dough stuffed with a molten fudge core and studded with semi-sweet Belgian chocolate chunks and sea salt flakes.',
+                prepTime: '25 mins',
+                bakeTime: '12 mins',
+                difficulty: 'Medium',
+                yield: '6 Stuffed Cookies',
+                ratings: 5.0,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Dutch-Processed Cocoa Powder', role: 'Provides an intense, deep dark chocolate color and neutralizes acidity.' },
+                    { item: 'Molten Fudge Core (Ganache)', role: 'Creates the signature warm center burst when bitten.' },
+                    { item: 'Dark Brown Sugar Ratio', role: 'High brown sugar content locks in moisture for a chewy edge and fudge center.' },
+                    { item: 'Flaky Maldon Sea Salt', role: 'Cuts through the rich sweetness and enhances the cacao depth.' }
+                ],
+                steps: [
+                    'Prepare fudge filling drops by freezing scoops of condensed chocolate ganache for 1 hour.',
+                    'Mix melted butter, brown sugar, white sugar, egg, and vanilla until ribbon stage.',
+                    'Sift cocoa powder, espresso powder, flour, and baking soda into the wet mix.',
+                    'Flatten 3 oz dough portions, insert frozen fudge drops, seal tightly into balls.',
+                    'Bake at 360°F for 12 minutes. Top with flaky sea salt while hot.'
+                ],
+                proTip: 'Chill dough for at least 2 hours before baking to prevent the molten chocolate center from leaking out!'
+            },
+            {
+                id: 'cookie-3',
+                category: 'cookies',
+                name: 'Biscoff Cookie Butter Crunch',
+                emoji: '🍪',
+                subtitle: 'Warm spiced cookie base stuffed with molten Lotus Biscoff butter',
+                description: 'A spiced speculoos cookie dough filled with a liquid Biscoff cookie butter lava core, crowned with melted cookie butter drip and crunchy Lotus cookie crumbs.',
+                prepTime: '25 mins',
+                bakeTime: '12 mins',
+                difficulty: 'Medium',
+                yield: '6 Jumbo Cookies',
+                ratings: 5.0,
+                dietary: [],
+                ingredientsScience: [
+                    { item: 'Speculoos Cookie Butter Filling', role: 'Freezing solid scoops before baking creates a luscious molten center.' },
+                    { item: 'Browned Butter Base', role: 'Nutty caramelized butter solids amplify cinnamon, nutmeg, and cardamom spice notes.' },
+                    { item: 'Crushed Biscoff Biscuits', role: 'Adds textural crisp crunch that contrasts against the soft baked dough.' }
+                ],
+                steps: [
+                    'Scoop 1.5 tbsp portions of Biscoff cookie butter onto wax paper and freeze solid for 1 hour.',
+                    'Brown 1 cup of butter in a saucepan until golden and nutty; let cool to room temperature.',
+                    'Cream browned butter with brown sugar, egg, cinnamon, ginger, and nutmeg.',
+                    'Wrap 3 oz dough portions around the frozen cookie butter cores and roll into smooth balls.',
+                    'Bake at 350°F for 12 minutes. Drizzle melted Biscoff and top with biscuit crumbs while warm.'
+                ],
+                proTip: 'Make sure your Biscoff dollops are rock hard frozen before wrapping in dough so they melt inside during the bake!'
+            },
+            {
+                id: 'cookie-4',
+                category: 'cookies',
+                name: 'Dubai Pistachio Knafeh Cookie',
+                emoji: '💚',
+                subtitle: 'Crispy toasted knafeh phyllo & pistachio cream stuffed inside pistachio dough',
+                description: 'Inspired by the viral Dubai chocolate bar! A buttery pistachio cookie dough packed with toasted knafeh pastry strands, rich pistachio cream butter, and roasted pistachio chunks.',
+                prepTime: '30 mins',
+                bakeTime: '12 mins',
+                difficulty: 'Advanced',
+                yield: '6 Stuffed Cookies',
+                ratings: 5.0,
+                dietary: [],
+                ingredientsScience: [
+                    { item: 'Toasted Knafeh Pastry Strands', role: 'Pan-fried shredded phyllo in butter creates an ultra-crispy textured center.' },
+                    { item: 'Sicilian Pistachio Paste', role: 'Infuses dough with intense natural pistachio oil and vivid green color.' },
+                    { item: 'White Chocolate Chunks', role: 'Provides creamy sweetness to balance the nutty knafeh crunch.' }
+                ],
+                steps: [
+                    'Finely chop knafeh dough and toast in butter over medium heat for 6-8 minutes until golden crisp. Mix with pistachio cream and freeze into cores.',
+                    'Beat butter, sugar, pistachio paste, and egg until velvety smooth.',
+                    'Fold in flour, baking powder, and crushed pistachios to form dough.',
+                    'Stuff dough balls with the frozen knafeh pistachio filling and seal tightly.',
+                    'Bake at 350°F for 12 minutes. Drizzle with white chocolate and extra toasted knafeh.'
+                ],
+                proTip: 'Toast the knafeh strands until deeply golden brown for maximum crunch contrast inside the cookie!'
+            },
+            {
+                id: 'cookie-5',
+                category: 'cookies',
+                name: 'Nutella Ferrero Hazelnut Lava Cookie',
+                emoji: '🌰',
+                subtitle: 'Cocoa hazelnut dough stuffed with Nutella & rolled in toasted hazelnuts',
+                description: 'The ultimate hazelnut indulgence! Thick cocoa dough filled with a molten Nutella center, rolled in crushed roasted hazelnuts, and topped with a Ferrero Rocher candy.',
+                prepTime: '20 mins',
+                bakeTime: '11 mins',
+                difficulty: 'Medium',
+                yield: '6 Jumbo Cookies',
+                ratings: 4.9,
+                dietary: [],
+                ingredientsScience: [
+                    { item: 'Frozen Nutella Ganache Core', role: 'Prevents Nutella from drying out during baking, keeping it oozing and thick.' },
+                    { item: 'Toasted Hazelnuts', role: 'Roasting releases natural essential oils for deep roasted aroma and crunch.' },
+                    { item: 'Dark Cocoa & Espresso Powder', role: 'Espresso accentuates hazelnut cacao depth without adding coffee taste.' }
+                ],
+                steps: [
+                    'Freeze 6 dollops of Nutella on parchment paper for at least 45 minutes.',
+                    'Mix butter, brown sugar, egg, cocoa powder, espresso powder, and hazelnut extract.',
+                    'Encase frozen Nutella centers into 3.5 oz dough balls and roll outer surface in crushed hazelnuts.',
+                    'Bake at 350°F for 11 minutes. Press a Ferrero Rocher chocolate into the top right after pulling from oven.'
+                ],
+                proTip: 'Press the Ferrero Rocher into the center of the cookie immediately after removing from the oven while the top is soft!'
+            },
+            {
+                id: 'cookie-6',
+                category: 'cookies',
+                name: 'Lemon Blueberry Ricotta Cookie',
+                emoji: '🫐',
+                subtitle: 'Soft-baked lemon zest & ricotta dough studded with sweet blueberries',
+                description: 'A cloud-like soft cookie enriched with whole milk ricotta cheese, fresh lemon zest, juicy wild blueberries, and a sweet tart lemon glaze.',
+                prepTime: '20 mins',
+                bakeTime: '13 mins',
+                difficulty: 'Easy',
+                yield: '8 Soft Cookies',
+                ratings: 4.8,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Whole Milk Ricotta Cheese', role: 'Provides cake-like moisture and soft pillowy texture without adding heavy fat.' },
+                    { item: 'Fresh Meyer Lemon Zest', role: 'Contains citrus essential oils that yield vibrant natural citrus aroma.' },
+                    { item: 'Wild Blueberries', role: 'Smaller wild berries hold shape better and prevent excess water bleeding.' }
+                ],
+                steps: [
+                    'Cream butter, sugar, and ricotta cheese together until light and fluffy.',
+                    'Add egg, lemon juice, and fresh lemon zest; beat well.',
+                    'Gently fold in flour, baking powder, salt, and wild blueberries by hand to prevent crushing the berries.',
+                    'Scoop onto parchment lined sheet and bake at 350°F for 13 minutes until edges are barely golden.',
+                    'Drizzle with lemon juice powdered sugar icing once cool.'
+                ],
+                proTip: 'Fold blueberries in very gently at the very last second so the dough doesn\'t turn purple!'
+            },
+            {
+                id: 'cookie-7',
+                category: 'cookies',
+                name: 'Caramel Pecan Turtle Cookie',
+                emoji: '🐢',
+                subtitle: 'Brown sugar fudge cookie topped with gooey caramel, dark chocolate & pecans',
+                description: 'Inspired by classic turtle candies! Rich brown sugar chocolate dough baked over buttered toasted pecans, smothered in warm gooey caramel and dark chocolate glaze.',
+                prepTime: '20 mins',
+                bakeTime: '12 mins',
+                difficulty: 'Easy',
+                yield: '6 Oversized Cookies',
+                ratings: 4.9,
+                dietary: [],
+                ingredientsScience: [
+                    { item: 'Dark Brown Sugar', role: 'High molasses content yields a chewy fudge base reminiscent of soft brown butter caramel.' },
+                    { item: 'Butter Toasted Pecan Halves', role: 'Toast pecans to bring out buttery essential oils and firm bite.' },
+                    { item: 'Vanilla Cream Caramel', role: 'Thick soft caramel melt ensures a gooey stretch when broken open.' }
+                ],
+                steps: [
+                    'Beat butter, dark brown sugar, white sugar, egg, and vanilla until smooth.',
+                    'Mix flour, cocoa powder, baking soda, and salt; combine with wet ingredients.',
+                    'Scoop 4 oz dough balls, press bottom into toasted chopped pecans, and place on baking sheet.',
+                    'Bake at 350°F for 12 minutes. Top with warm caramel sauce and dark chocolate drizzle.'
+                ],
+                proTip: 'Press pecans into the bottom of the dough ball before baking so they bake directly into the base for great crunch!'
+            },
+
+            // BROWNIES
+            // ... existing code ... existing brownies ...
+            {
+                id: 'brownie-6',
+                category: 'brownies',
+                name: 'White Chocolate Matcha Blondie',
+                emoji: '🍵',
+                subtitle: 'Ceremonial grade green tea blondie with white chocolate chunks & macadamias',
+                description: 'An elegant emerald-hued matcha white chocolate blondie brownie! Made with organic Uji ceremonial matcha green tea, white chocolate chunks, and buttery toasted macadamia nuts.',
+                prepTime: '20 mins',
+                bakeTime: '24 mins',
+                difficulty: 'Medium',
+                yield: '9 Squares',
+                ratings: 4.8,
+                dietary: [],
+                ingredientsScience: [
+                    { item: 'Ceremonial Uji Matcha Powder', role: 'Gives brilliant natural emerald green color and subtle earthy herbal notes.' },
+                    { item: 'White Chocolate Cocoa Butter', role: 'Complements matcha bitter notes with smooth milky sweet fat.' },
+                    { item: 'Toasted Macadamia Nuts', role: 'Provides creamy crunch and rich buttery texture.' }
+                ],
+                steps: [
+                    'Melt white chocolate with butter over gentle heat until smooth.',
+                    'Sift ceremonial matcha powder with flour and salt.',
+                    'Whisk eggs and sugar until pale, stir in melted white chocolate, fold in matcha flour and macadamia nuts.',
+                    'Spread into an 8x8 baking dish and bake at 340°F for 24 minutes.',
+                    'Dust with extra matcha powder before serving.'
+                ],
+                proTip: 'Bake at a slightly lower temperature (340°F) to preserve the vibrant emerald green matcha color!'
+            },
+
+            // FLAN
+            {
+                id: 'flan-5',
+                category: 'flan',
+                name: 'Chocoflan (The Impossible Cake)',
+                emoji: '🎂',
+                subtitle: 'Decadent dual-layer dessert: Dark fudge chocolate cake topped with creamy vanilla flan',
+                description: 'Magic in a pan! Layered chocolate fudge cake and silky vanilla flan that magically swap places in the oven while baking, coated with thick goat-milk cajeta caramel.',
+                prepTime: '35 mins',
+                bakeTime: '55 mins',
+                difficulty: 'Advanced',
+                yield: '10 Slices',
+                ratings: 5.0,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Density-Based Gravity Separation', role: 'During baking, heavy egg flan sinks below the expanding lighter chocolate cake batter.' },
+                    { item: 'Cajeta / Dulce de Leche Base', role: 'Thick goat milk caramel creates a rich syrup mantle when inverted.' },
+                    { item: 'Dutch-Processed Cocoa Cake', role: 'Dark chocolate cake absorbs caramel syrup for an ultra-moist bite.' }
+                ],
+                steps: [
+                    'Coat bottom of bundt pan generously with thick Cajeta caramel sauce.',
+                    'Prepare dark chocolate cake batter and pour into bottom of pan.',
+                    'Slowly pour blended vanilla flan custard mixture over the back of a spoon onto cake batter.',
+                    'Cover pan tightly with foil, bake in a water bath at 350°F for 55 minutes.',
+                    'Cool completely, chill 4 hours, and invert onto cake platter.'
+                ],
+                proTip: 'Pour the flan liquid very gently over a inverted spoon so it floats on top of the chocolate batter before baking magic happens!'
+            },
+
+            // BREADS
+            {
+                id: 'bread-1',
+                category: 'bread',
+                name: 'Pan Dulce Conchas (Mexican Sweet Bread)',
+                emoji: '🍞',
+                subtitle: 'Soft buttery brioche roll topped with a dual vanilla & chocolate sugar crust',
+                description: 'The iconic pan dulce! Fluffy, tender sweet brioche dough crowned with a crisp, shell-patterned sugar crust made with real butter, Mexican vanilla, and dark cocoa.',
+                prepTime: '30 mins (+2 hr rise)',
+                bakeTime: '18 mins',
+                difficulty: 'Medium',
+                yield: '8 Conchas',
+                ratings: 5.0,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Enriched Yeast Dough (Eggs & Butter)', role: 'Produces a pillowy soft, golden interior crumb structure.' },
+                    { item: 'Crisp Sugar Paste Crust', role: 'Protects dough moisture during baking while creating a crunchy texture contrast.' },
+                    { item: 'Mexican Vanilla Extract', role: 'Adds deep floral vanilla aroma to both dough and sweet topping.' }
+                ],
+                steps: [
+                    'Activate yeast in warm milk with sugar. Knead with flour, eggs, softened butter, and salt until smooth. Let rise 1.5 hours.',
+                    'Mix flour, powdered sugar, shortening/butter, cocoa or vanilla to make the topping paste.',
+                    'Divide dough into 8 balls. Press a disk of sugar paste on top of each ball.',
+                    'Stamp with a traditional shell cutter and let rise 45 minutes.',
+                    'Bake at 350°F for 18 minutes until golden.'
+                ],
+                proTip: 'Use a razor blade or shell cutter to score the sugar paste clean without cutting into the yeast dough below!'
+            },
+            {
+                id: 'bread-2',
+                category: 'bread',
+                name: 'Dominican Pan de Agua Dulce',
+                emoji: '🥖',
+                subtitle: 'Pillowy Caribbean sweet water bread brushed with brown sugar glaze',
+                description: 'A traditional Caribbean bakery classic! Soft and airy yeast bread sweetened with cane sugar, baked with steam for a delicate crust, and brushed with hot sugar syrup.',
+                prepTime: '25 mins (+1.5 hr rise)',
+                bakeTime: '20 mins',
+                difficulty: 'Easy',
+                yield: '2 Large Loaves',
+                ratings: 4.9,
+                dietary: ['df', 'nf', 'vegan'],
+                ingredientsScience: [
+                    { item: 'High-Gluten Bread Flour', role: 'Creates a chewy, airy crumb structure that holds sweet syrup.' },
+                    { item: 'Steam Injected Baking', role: 'Water mist during the first 5 minutes of baking keeps the crust thin and soft.' },
+                    { item: 'Cane Sugar Glaze', role: 'Brushed on immediately after oven removal for a glossy sweet shine.' }
+                ],
+                steps: [
+                    'Combine warm water, active dry yeast, sugar, salt, and bread flour; knead until elastic.',
+                    'Shape into oval loaves and place on cornmeal-dusted tray. Let double in size.',
+                    'Slash top lengthwise and place a tray of boiling water in the oven base.',
+                    'Bake at 375°F for 20 minutes.',
+                    'Brush with sugar syrup while piping hot.'
+                ],
+                proTip: 'Keep a pan of boiling water on the bottom rack of your oven to generate steam for that authentic bakery crust!'
+            },
+            {
+                id: 'bread-3',
+                category: 'bread',
+                name: 'Guava & Cream Cheese Braided Brioche',
+                emoji: '🥐',
+                subtitle: 'Golden braided yeast bread filled with tropical guava paste & sweet cream cheese',
+                description: 'A showstopping Caribbean-inspired sweet braid! Rich buttery brioche dough twisted around ribbon layers of tropical guava paste and vanilla cream cheese.',
+                prepTime: '35 mins (+2 hr rise)',
+                bakeTime: '25 mins',
+                difficulty: 'Advanced',
+                yield: '1 Large Braided Loaf',
+                ratings: 5.0,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Melted Guava Paste (Pasta de Guayaba)', role: 'Provides tart, sweet tropical fruit flavor that caramelizes along the braid folds.' },
+                    { item: 'Cream Cheese & Powdered Sugar Filling', role: 'Tangy dairy fats balance the intense sweetness of guava.' },
+                    { item: 'Egg Wash & Pearl Sugar', role: 'Gives a glossy deep mahogany color and crunchy topping.' }
+                ],
+                steps: [
+                    'Knead rich brioche dough and chill in fridge overnight for easy rolling.',
+                    'Roll dough into a large rectangle. Spread sweet cream cheese down center and top with slice guava paste.',
+                    'Cut side strips into dough and braid criss-cross over the filling.',
+                    'Proof 1 hour until puffy, brush with beaten egg, and sprinkle with pearl sugar.',
+                    'Bake at 350°F for 25-28 minutes.'
+                ],
+                proTip: 'Chill your brioche dough in the refrigerator before rolling so the butter doesn\'t melt while braiding!'
+            },
+            {
+                id: 'bread-4',
+                category: 'bread',
+                name: 'Pan de Queso y Uvas (Sweet Cheese & Raisin Loaf)',
+                emoji: '🧀',
+                subtitle: 'Enriched sweet loaf folded with sweet farmer\'s cheese & rum-soaked golden raisins',
+                description: 'Warmly spiced sweet bread filled with crumbles of fresh sweet farmer\'s cheese, dark rum-soaked raisins, and a touch of nutmeg.',
+                prepTime: '25 mins (+1.5 hr rise)',
+                bakeTime: '30 mins',
+                difficulty: 'Medium',
+                yield: '1 Loaf',
+                ratings: 4.8,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Fresh Farmer\'s Cheese (Queso Blanco)', role: 'Adds moist pockets of mild savory-sweet cheese throughout the slice.' },
+                    { item: 'Dark Rum-Soaked Golden Raisins', role: 'Plumped up in rum so they stay juicy and don\'t dry out during baking.' },
+                    { item: 'Ground Nutmeg & Cinnamon', role: 'Warm aromatic spices that elevate the sweet dough.' }
+                ],
+                steps: [
+                    'Soak golden raisins in warm rum for 30 minutes; drain.',
+                    'Prepare enriched yeast dough with flour, milk, butter, sugar, and egg.',
+                    'Fold in drained raisins and crumbled sweet cheese during final knead.',
+                    'Place in loaf pan, let rise 1 hour, and bake at 350°F for 30 minutes.'
+                ],
+                proTip: 'Soak your raisins in warm liquid first so they don\'t absorb moisture out of the bread dough!'
+            },
+            {
+                id: 'bread-5',
+                category: 'bread',
+                name: 'Cinnamon Swirl Babka',
+                emoji: '🌀',
+                subtitle: 'Twisted sweet dough ribbons packed with buttery brown sugar cinnamon & vanilla glaze',
+                description: 'An irresistible braided loaf made of ultra-flaky sweet dough layered with dark brown sugar cinnamon spread and drizzled with warm vanilla bean glaze.',
+                prepTime: '40 mins (+2 hr rise)',
+                bakeTime: '35 mins',
+                difficulty: 'Advanced',
+                yield: '1 Babka Loaf',
+                ratings: 5.0,
+                dietary: ['nf'],
+                ingredientsScience: [
+                    { item: 'Dark Brown Sugar & Cinnamon Paste', role: 'Melts into rich caramel veins running through dough layers.' },
+                    { item: 'Simple Syrup Soak', role: 'Brushed over warm babka to seal in moisture for days.' },
+                    { item: 'Cold Butter Lamination', role: 'Yields rich, tender, pull-apart dough layers.' }
+                ],
+                steps: [
+                    'Roll chilled brioche dough into a thin sheet and spread generously with cinnamon sugar butter paste.',
+                    'Roll into a tight log, slice lengthwise down the middle, and twist the two strands together into a babka braid.',
+                    'Transfer to loaf pan, let rise 1 hour, and bake at 350°F for 35 minutes.',
+                    'Soak with hot simple syrup as soon as it leaves the oven.'
+                ],
+                proTip: 'Pour hot simple syrup over the warm babka right after baking to get that ultra-moist bakery glaze!'
+            }
+        ];
+
+        // Application State
+        let currentCategory = 'all';
+        let activeDietFilters = [];
+        let savedFavorites = JSON.parse(localStorage.getItem('natis_favs') || '[]');
+        let boxItems = [];
+        let currentRecipeId = null;
+
+        // Initialize App on DOM load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTreats();
+            updateFavCount();
+            updateBoxUI();
+            setSpotlight('cookie-1');
+        });
+
+        // Filter and Render Cards
+        function renderTreats() {
+            const grid = document.getElementById('treatsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchVal = (document.getElementById('searchInput')?.value || document.getElementById('mobileSearchInput')?.value || '').toLowerCase().trim();
+
+            const filtered = treatsData.filter(item => {
+                // Category Filter
+                const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+                
+                // Search Query Filter
+                const matchesSearch = !searchVal || 
+                    item.name.toLowerCase().includes(searchVal) || 
+                    item.subtitle.toLowerCase().includes(searchVal) ||
+                    item.description.toLowerCase().includes(searchVal);
+
+                // Dietary Filter
+                const matchesDiet = activeDietFilters.length === 0 || 
+                    activeDietFilters.every(diet => item.dietary.includes(diet));
+
+                return matchesCat && matchesSearch && matchesDiet;
+            });
+
+            document.getElementById('itemCount').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const isFav = savedFavorites.includes(item.id);
+                return `
+                    <div class="glass-card bg-choco-800/90 rounded-3xl p-6 border border-choco-800 hover:border-babypink-300 transition-all duration-300 shadow-xl flex flex-col justify-between group relative overflow-hidden">
+                        <!-- Top Badges -->
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase tracking-wider bg-emeraldgreen-800 text-babypink-100 px-3 py-1 rounded-full border border-emeraldgreen-600">
+                                ${item.category}
+                            </span>
+                            <button onclick="toggleFav('${item.id}', event)" class="w-8 h-8 rounded-full bg-choco-900/80 hover:bg-babypink-300 hover:text-choco-900 text-babypink-200 flex items-center justify-center transition border border-choco-800">
+                                <i class="${isFav ? 'fa-solid text-emeraldgreen-100' : 'fa-regular'} fa-bookmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="my-6 text-center space-y-3 cursor-pointer" onclick="openRecipeModal('${item.id}')">
+                            <div class="w-32 h-32 mx-auto rounded-full bg-gradient-to-tr from-babypink-300 to-emeraldgreen-600 p-1 group-hover:scale-105 transition transform duration-300 shadow-inner">
+                                <div class="w-full h-full rounded-full bg-choco-900 flex items-center justify-center text-5xl">
+                                    ${item.emoji}
+                                </div>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-babypink-100 group-hover:text-babypink-300 transition line-clamp-1">${item.name}</h3>
+                            <p class="text-xs text-choco-100/80 line-clamp-2 px-2">${item.subtitle}</p>
+                        </div>
+
+                        <!-- Card Footer Controls -->
+                        <div class="pt-4 border-t border-choco-800 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1 text-xs text-babypink-300 font-bold">
+                                <i class="fa-solid fa-star text-amber-400"></i> ${item.ratings}
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openRecipeModal('${item.id}')" class="bg-choco-900 hover:bg-choco-900/80 text-babypink-200 px-3 py-1.5 rounded-full text-xs font-bold border border-choco-800 transition">
+                                    Recipe
+                                </button>
+                                <button onclick="addToBox('${item.id}')" class="bg-babypink-300 hover:bg-babypink-400 text-choco-900 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition shadow">
+                                    + Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Category Tab Switcher
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                btn.classList.remove('bg-babypink-300', 'text-choco-900', 'border-babypink-300');
+                btn.classList.add('bg-choco-800', 'text-babypink-200', 'border-choco-800');
+            });
+            event?.currentTarget?.classList.remove('bg-choco-800', 'text-babypink-200', 'border-choco-800');
+            event?.currentTarget?.classList.add('bg-babypink-300', 'text-choco-900', 'border-babypink-300');
+            renderTreats();
+        }
+
+        // Dietary Toggles
+        function toggleDietFilter(diet) {
+            const btn = document.getElementById(`diet-${diet}`);
+            if (activeDietFilters.includes(diet)) {
+                activeDietFilters = activeDietFilters.filter(d => d !== diet);
+                btn.classList.remove('bg-emeraldgreen-800', 'text-babypink-100', 'border-emeraldgreen-600');
+                btn.classList.add('bg-choco-800/60', 'text-babypink-200', 'border-choco-800');
+            } else {
+                activeDietFilters.push(diet);
+                btn.classList.remove('bg-choco-800/60', 'text-babypink-200', 'border-choco-800');
+                btn.classList.add('bg-emeraldgreen-800', 'text-babypink-100', 'border-emeraldgreen-600');
+            }
+            renderTreats();
+        }
+
+        // Search Handlers
+        function handleSearch() {
+            renderTreats();
+        }
+        function handleMobileSearch() {
+            renderTreats();
+        }
+        function resetFilters() {
+            currentCategory = 'all';
+            activeDietFilters = [];
+            document.getElementById('searchInput').value = '';
+            if (document.getElementById('mobileSearchInput')) document.getElementById('mobileSearchInput').value = '';
+            document.querySelectorAll('.diet-btn').forEach(btn => {
+                btn.classList.remove('bg-emeraldgreen-800', 'text-babypink-100', 'border-emeraldgreen-600');
+                btn.classList.add('bg-choco-800/60', 'text-babypink-200', 'border-choco-800');
+            });
+            renderTreats();
+        }
+
+        // Bookmark Favorites
+        function toggleFav(id, evt) {
+            if(evt) evt.stopPropagation();
+            if (savedFavorites.includes(id)) {
+                savedFavorites = savedFavorites.filter(favId => favId !== id);
+                showToast('Removed from saved recipes!');
+            } else {
+                savedFavorites.push(id);
+                showToast('Saved to Nati\'s recipe vault!');
+            }
+            localStorage.setItem('natis_favs', JSON.stringify(savedFavorites));
+            updateFavCount();
+            renderTreats();
+        }
+
+        function updateFavCount() {
+            const badge = document.getElementById('favCountBadge');
+            if (savedFavorites.length > 0) {
+                badge.textContent = savedFavorites.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function toggleFavoritesView() {
+            if (savedFavorites.length === 0) {
+                showToast('No saved recipes yet!');
+                return;
+            }
+            currentCategory = 'all';
+            const grid = document.getElementById('treatsGrid');
+            const favItems = treatsData.filter(i => savedFavorites.includes(i.id));
+            document.getElementById('itemCount').textContent = favItems.length;
+
+            grid.innerHTML = favItems.map(item => `
+                <div class="glass-card bg-choco-800/90 rounded-3xl p-6 border border-babypink-300 transition-all shadow-xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase tracking-wider bg-emeraldgreen-800 text-babypink-100 px-3 py-1 rounded-full border border-emeraldgreen-600">${item.category}</span>
+                        <button onclick="toggleFav('${item.id}', event)" class="w-8 h-8 rounded-full bg-choco-900 text-babypink-200 flex items-center justify-center">
+                            <i class="fa-solid fa-bookmark text-emeraldgreen-100"></i>
+                        </button>
+                    </div>
+                    <div class="my-6 text-center space-y-3 cursor-pointer" onclick="openRecipeModal('${item.id}')">
+                        <div class="text-5xl">${item.emoji}</div>
+                        <h3 class="font-serif text-xl font-bold text-babypink-100">${item.name}</h3>
+                    </div>
+                    <div class="pt-4 border-t border-choco-800 flex justify-between">
+                        <button onclick="openRecipeModal('${item.id}')" class="bg-choco-900 text-babypink-200 px-4 py-1.5 rounded-full text-xs font-bold border border-choco-800">Recipe</button>
+                        <button onclick="addToBox('${item.id}')" class="bg-babypink-300 text-choco-900 px-4 py-1.5 rounded-full text-xs font-bold">+ Add</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Spotlight Setup
+        function setSpotlight(id) {
+            const item = treatsData.find(i => i.id === id);
+            if(!item) return;
+            document.getElementById('spotlightEmoji').textContent = item.emoji;
+            document.getElementById('spotlightCategory').textContent = item.category.toUpperCase();
+            document.getElementById('spotlightTitle').textContent = item.name;
+            document.getElementById('spotlightDesc').textContent = item.subtitle;
+            document.getElementById('spotlightViewBtn').onclick = () => openRecipeModal(item.id);
+            document.getElementById('spotlightAddBoxBtn').onclick = () => addToBox(item.id);
+        }
+
+        // Recipe Modal Handlers
+        function openRecipeModal(id) {
+            const item = treatsData.find(i => i.id === id);
+            if (!item) return;
+            currentRecipeId = id;
+
+            document.getElementById('modalCategoryBadge').textContent = item.category;
+            document.getElementById('modalEmojiBg').textContent = item.emoji;
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalDescription').textContent = item.description;
+            document.getElementById('modalPrepTime').textContent = item.prepTime;
+            document.getElementById('modalBakeTime').textContent = item.bakeTime;
+            document.getElementById('modalDifficulty').textContent = item.difficulty;
+            document.getElementById('modalYield').textContent = item.yield;
+            document.getElementById('modalProTip').textContent = item.proTip;
+
+            // Science Ingredients Breakdown
+            const scienceContainer = document.getElementById('modalIngredientsScience');
+            scienceContainer.innerHTML = item.ingredientsScience.map(ing => `
+                <div class="bg-choco-800/70 border border-choco-800 p-3.5 rounded-2xl space-y-1">
+                    <div class="font-bold text-xs text-babypink-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-atom text-emeraldgreen-100 text-[10px]"></i> ${ing.item}
+                    </div>
+                    <p class="text-xs text-choco-100/80 leading-snug">${ing.role}</p>
+                </div>
+            `).join('');
+
+            // Steps
+            const stepsContainer = document.getElementById('modalSteps');
+            stepsContainer.innerHTML = item.steps.map((step, idx) => `
+                <li class="flex items-start gap-3 bg-choco-800/40 p-3 rounded-xl border border-choco-800/60">
+                    <span class="w-6 h-6 rounded-full bg-babypink-300 text-choco-900 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span class="text-xs sm:text-sm text-choco-100/90 leading-relaxed">${step}</span>
+                </li>
+            `).join('');
+
+            // Modal Fav button
+            const favBtn = document.getElementById('modalFavBtn');
+            const isFav = savedFavorites.includes(item.id);
+            favBtn.innerHTML = `<i class="${isFav ? 'fa-solid text-emeraldgreen-100' : 'fa-regular'} fa-bookmark"></i> <span>${isFav ? 'Saved' : 'Save'}</span>`;
+            favBtn.onclick = () => {
+                toggleFav(item.id);
+                openRecipeModal(item.id);
+            };
+
+            // Modal Box Add Button
+            document.getElementById('modalBoxAddBtn').onclick = () => addToBox(item.id);
+
+            document.getElementById('recipeModal').classList.remove('hidden');
+        }
+
+        function closeRecipeModal() {
+            document.getElementById('recipeModal').classList.add('hidden');
+        }
+
+        function printRecipe() {
+            window.print();
+        }
+
+        // Weekly Box Builder Functions
+        function addToBox(id) {
+            if (boxItems.length >= 6) {
+                showToast('Box is full! Maximum 6 treats per box.');
+                return;
+            }
+            boxItems.push(id);
+            updateBoxUI();
+            showToast('Added treat to your weekly box!');
+        }
+
+        function removeFromBox(index) {
+            boxItems.splice(index, 1);
+            updateBoxUI();
+        }
+
+        function clearBox() {
+            boxItems = [];
+            updateBoxUI();
+        }
+
+        function updateBoxUI() {
+            const badge = document.getElementById('boxCountBadge');
+            const filledCount = document.getElementById('boxFilledCount');
+            if (badge) badge.textContent = `${boxItems.length}/6`;
+            if (filledCount) filledCount.textContent = boxItems.length;
+
+            const grid = document.getElementById('boxSlotsGrid');
+            if (grid) {
+                grid.innerHTML = Array.from({ length: 6 }).map((_, i) => {
+                    const itemId = boxItems[i];
+                    if (itemId) {
+                        const item = treatsData.find(t => t.id === itemId);
+                        return `
+                            <div class="relative bg-choco-800 border-2 border-babypink-300 rounded-2xl p-2 text-center flex flex-col items-center justify-center h-20 shadow-md">
+                                <span class="text-2xl">${item?.emoji || '🍪'}</span>
+                                <span class="text-[9px] font-bold text-babypink-100 truncate w-full">${item?.name || ''}</span>
+                                <button onclick="removeFromBox(${i})" class="absolute -top-1 -right-1 bg-choco-900 text-babypink-300 rounded-full w-4 h-4 text-[10px] flex items-center justify-center border border-babypink-300">&times;</button>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="border-2 border-dashed border-choco-800 rounded-2xl h-20 flex flex-col items-center justify-center text-choco-500">
+                            <span class="text-xs font-bold">${i + 1}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const list = document.getElementById('boxItemsList');
+            if (list) {
+                if (boxItems.length === 0) {
+                    list.innerHTML = `<p class="text-choco-500 italic">Your box is currently empty! Add treats from the menu.</p>`;
+                } else {
+                    list.innerHTML = boxItems.map((id, index) => {
+                        const item = treatsData.find(t => t.id === id);
+                        return `
+                            <div class="flex items-center justify-between bg-choco-800/80 px-3 py-1.5 rounded-xl border border-choco-800">
+                                <span class="font-bold text-babypink-200">${item?.emoji} ${item?.name}</span>
+                                <button onclick="removeFromBox(${index})" class="text-babypink-300 hover:text-babypink-400 font-bold">Remove</button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function openBoxModal() {
+            document.getElementById('boxModal').classList.remove('hidden');
+        }
+
+        function closeBoxModal() {
+            document.getElementById('boxModal').classList.add('hidden');
+        }
+
+        function finishBoxSelection() {
+            if (boxItems.length === 0) {
+                showToast('Please add at least 1 treat to your box!');
+                return;
+            }
+            showToast(`🎉 Box of ${boxItems.length} treats saved! Bon appétit!`);
+            closeBoxModal();
+        }
+
+        // Toast Notification System
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
