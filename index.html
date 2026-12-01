@@ -1,578 +1,381 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Citrin // TechBoston Academy</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nati's CS Portfolio</title>
+  
+  <!-- Google Fonts for Gothic Aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS for Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
   <style>
+    /* Strict Color Palette Setup */
     :root {
-      --bg-black: #050508;
-      --card-bg: rgba(18, 18, 28, 0.65);
-      --card-border: rgba(255, 255, 255, 0.1);
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
+      --void: #121111;
+      --coven: #160c1f;
+      --amethyst: #2f1745;
+      --violet: #5f02d1;
+      --dried-blood: #380707;
+      --maroon: #4a1e1c;
       
-      /* Disco Neon Palette */
-      --disco-pink: #ff007f;
-      --disco-cyan: #00f0ff;
-      --disco-purple: #9d00ff;
-      --disco-gold: #ffd700;
-      --disco-lime: #00ff88;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+      /* Text colors derived for readability */
+      --text-main: #d8cce6;
+      --text-muted: #8b79a5;
     }
 
     body {
-      background-color: var(--bg-black);
+      background-color: var(--void);
       color: var(--text-main);
-      font-family: 'Outfit', sans-serif;
-      min-height: 100vh;
+      font-family: 'Space Mono', monospace;
       overflow-x: hidden;
       position: relative;
-      line-height: 1.5;
     }
 
-    /* Ambient Disco Glow Orbs */
-    .disco-bg {
+    h1, h2, h3, .gothic-text {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Distressed Grunge Texture Overlay */
+    .grunge-overlay {
       position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
+      z-index: 50;
+      opacity: 0.15;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
     }
 
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.45;
-      animation: float 16s infinite alternate ease-in-out;
-    }
-
-    .orb-1 {
-      width: 450px;
-      height: 450px;
-      background: var(--disco-pink);
-      top: -100px;
-      left: -100px;
-    }
-
-    .orb-2 {
-      width: 500px;
-      height: 500px;
-      background: var(--disco-cyan);
-      bottom: -150px;
-      right: -100px;
-      animation-delay: -5s;
-    }
-
-    .orb-3 {
-      width: 380px;
-      height: 380px;
-      background: var(--disco-purple);
-      top: 40%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      animation-delay: -10s;
-    }
-
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(40px, -30px) scale(1.1); }
-      100% { transform: translate(-30px, 40px) scale(0.95); }
-    }
-
-    /* Subtle Disco Grid Overlay */
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      background-image: 
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .container {
-      max-width: 1150px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem 5rem;
-    }
-
-    /* Header Section */
-    header {
-      text-align: center;
-      margin-bottom: 3rem;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.35rem 1rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: var(--disco-cyan);
-      margin-bottom: 1rem;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
-    }
-
-    h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.8rem, 6vw, 4.5rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      background: linear-gradient(90deg, #fff, var(--disco-cyan), var(--disco-pink), var(--disco-gold), #fff);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: discoShimmer 6s linear infinite;
-    }
-
-    @keyframes discoShimmer {
-      to { background-position: 200% center; }
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 1.15rem;
-      max-width: 580px;
-      margin: 0.75rem auto 0;
-      font-weight: 300;
-    }
-
-    /* Controls Bar (Search, Filter, Add Button) */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2.5rem;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 1rem 1.25rem;
-      border-radius: 16px;
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(12px);
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 0.65rem 1rem 0.65rem 2.5rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.5);
+    /* Custom Selection */
+    ::selection {
+      background: var(--violet);
       color: #fff;
-      font-family: inherit;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s;
     }
 
-    .search-box input:focus {
-      border-color: var(--disco-pink);
-      box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+    /* Arcane Glowing Elements */
+    .rune-glow {
+      text-shadow: 0 0 10px var(--violet), 0 0 20px var(--violet);
+    }
+    
+    .blood-glow {
+      text-shadow: 0 0 10px var(--dried-blood), 0 0 20px var(--maroon);
     }
 
-    .search-icon {
+    /* Floating Embers Animation */
+    .ember {
       position: absolute;
-      left: 0.85rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      bottom: -20px;
+      width: 4px;
+      height: 4px;
+      background-color: var(--violet);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 0 8px 2px var(--violet);
+      animation: floatUp linear infinite;
+      z-index: 10;
     }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+    .ember.blood {
+      background-color: var(--dried-blood);
+      box-shadow: 0 0 8px 2px var(--maroon);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      50% {
+        transform: translateY(-50vh) translateX(20px) scale(0.5);
+      }
+      100% {
+        transform: translateY(-100vh) translateX(-20px) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Witchy UI Components */
+    .spell-card {
+      background-color: var(--coven);
+      border: 1px solid var(--amethyst);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spell-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--violet), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .spell-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px -10px rgba(95, 2, 209, 0.4);
+    }
+
+    .spell-card:hover::before {
+      opacity: 1;
     }
 
     .filter-btn {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--amethyst);
       color: var(--text-muted);
-      padding: 0.5rem 1rem;
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.25s ease;
+      transition: all 0.3s ease;
+      position: relative;
     }
 
     .filter-btn:hover {
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
+      border-color: var(--maroon);
+      color: var(--text-main);
+      box-shadow: inset 0 0 15px rgba(74, 30, 28, 0.5);
     }
 
     .filter-btn.active {
-      background: linear-gradient(135deg, var(--disco-pink), var(--disco-purple));
+      background: var(--maroon);
+      border-color: var(--dried-blood);
       color: #fff;
-      border-color: transparent;
-      box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
+      box-shadow: 0 0 15px rgba(56, 7, 7, 0.8);
+      font-weight: bold;
     }
 
-    .add-btn {
-      background: linear-gradient(135deg, var(--disco-cyan), #0088ff);
-      color: #050508;
-      border: none;
-      padding: 0.6rem 1.2rem;
-      border-radius: 10px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .add-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
-    }
-
-    /* Sites Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 1.75rem;
-      text-decoration: none;
-      color: inherit;
-      backdrop-filter: blur(16px);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s;
-      overflow: hidden;
-    }
-
-    /* Disco Neon Accent Bar at Top of Card */
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--accent, linear-gradient(90deg, var(--disco-pink), var(--disco-cyan)));
-      opacity: 0.75;
-      transition: opacity 0.3s, height 0.3s;
-    }
-
-    .card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(255, 255, 255, 0.28);
-      box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 25px var(--glow, rgba(255, 0, 127, 0.25));
-    }
-
-    .card:hover::before {
-      opacity: 1;
-      height: 4px;
-    }
-
-    /* Color Variants */
-    .card[data-color="pink"] { --accent: var(--disco-pink); --glow: rgba(255, 0, 127, 0.35); }
-    .card[data-color="cyan"] { --accent: var(--disco-cyan); --glow: rgba(0, 240, 255, 0.35); }
-    .card[data-color="purple"] { --accent: var(--disco-purple); --glow: rgba(157, 0, 255, 0.35); }
-    .card[data-color="gold"] { --accent: var(--disco-gold); --glow: rgba(255, 215, 0, 0.35); }
-    .card[data-color="lime"] { --accent: var(--disco-lime); --glow: rgba(0, 255, 136, 0.35); }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.25rem;
-    }
-
-    .icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.25rem 0.7rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-muted);
-    }
-
-    .card h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      color: #fff;
-    }
-
-    .card p {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      margin-bottom: 1.5rem;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent, var(--disco-cyan));
-    }
-
-    .arrow {
-      transition: transform 0.25s ease;
-    }
-
-    .card:hover .arrow {
-      transform: translateX(5px);
-    }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      margin-top: 4.5rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    footer span {
-      color: var(--disco-pink);
-    }
-
-    /* Modal for Adding Sites Later */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: #0e0e16;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 22px;
-      padding: 2rem;
+    /* Decorative Arcane Lines */
+    .arcane-divider {
+      height: 1px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 0 50px rgba(157, 0, 255, 0.3);
-    }
-
-    .modal h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.5rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .modal p.modal-sub {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 0.65rem 0.9rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-    }
-
-    .btn-secondary {
-      flex: 1;
-      padding: 0.7rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: transparent;
-      color: #fff;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      flex: 1;
-      padding: 0.7rem;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, var(--disco-pink), var(--disco-purple));
-      color: #fff;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 700;
-    }
-
-    .code-output {
-      margin-top: 1rem;
-      display: none;
-    }
-
-    .code-output textarea {
-      width: 100%;
-      height: 110px;
-      background: #050508;
-      color: var(--disco-lime);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 10px;
-      padding: 0.75rem;
-      font-family: monospace;
-      font-size: 0.8rem;
-      resize: none;
+      background: linear-gradient(90deg, transparent, var(--violet), var(--amethyst), transparent);
+      margin: 2rem 0;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col items-center p-6 md:p-12">
+  
+  <!-- Texture Overlay -->
+  <div class="grunge-overlay"></div>
+  
+  <!-- Container for Embers -->
+  <div id="ember-container" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
-  <!-- Ambient Disco Background -->
-  <div class="disco-bg">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-  <div class="grid-overlay"></div>
-
-  <div class="container">
-    <!-- Header -->
-    <header>
-      <div class="badge">TechBoston Academy</div>
-      <h1>CITRIN HUB</h1>
-      <p class="subtitle">Command center for classes, digital projects, interactive tools, and classroom resources.</p>
+  <main class="w-full max-w-5xl relative z-20 flex flex-col gap-12">
+    
+    <!-- Header Section -->
+    <header class="text-center py-12 border-b border-[#2f1745] relative">
+      <!-- SVG Pentagram / Arcane symbol decorative -->
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 opacity-10 pointer-events-none">
+        <svg width="200" height="200" viewBox="0 0 100 100" fill="none" stroke="var(--violet)" stroke-width="0.5">
+          <circle cx="50" cy="50" r="45"/>
+          <circle cx="50" cy="50" r="35"/>
+          <polygon points="50,15 79,90 15,43 85,43 21,90" />
+        </svg>
+      </div>
+      
+      <h1 class="text-5xl md:text-7xl font-black rune-glow mb-4 tracking-wider text-white uppercase">
+        Nati's CS Portfolio
+      </h1>
+      <p class="text-xl text-[#8b79a5] italic gothic-text tracking-widest mt-4">
+        Weaving Code & Shadows
+      </p>
+      <div class="arcane-divider max-w-md mx-auto"></div>
     </header>
 
-    <!-- Search & Filter Controls -->
-    <div class="controls">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search sites, classes, or tools..." />
+    <!-- About Me Section -->
+    <section class="spell-card p-8 rounded-sm">
+      <h2 class="text-3xl font-bold mb-4 blood-glow text-white">About the Caster</h2>
+      <p class="text-[#d8cce6] leading-relaxed mb-4">
+        I am a digital architect navigating the ethereal realms of computer science. My work explores the intersection of dark aesthetics and modern logic. Here lies my grimoire—a collection of simulations, interfaces, and interactive experiences forged in the glow of the screen.
+      </p>
+      <p class="text-[#8b79a5] text-sm">
+        > Specializing in: Web Technologies, Dark UI/UX, and Algorithmic Witchcraft.
+      </p>
+    </section>
+
+    <!-- Grimoire of Works (Projects) Section -->
+    <section>
+      <h2 class="text-4xl font-bold mb-8 text-center rune-glow text-white">Grimoire of Works</h2>
+      
+      <!-- Filters -->
+      <div class="flex flex-wrap justify-center gap-4 mb-10" id="filter-container">
+        <button class="filter-btn active px-6 py-2 uppercase tracking-widest text-xs rounded-sm" data-filter="All">All</button>
+        <button class="filter-btn px-6 py-2 uppercase tracking-widest text-xs rounded-sm" data-filter="Sims">Sims (simulations)</button>
+        <button class="filter-btn px-6 py-2 uppercase tracking-widest text-xs rounded-sm" data-filter="Sites">Sites (websites)</button>
+        <button class="filter-btn px-6 py-2 uppercase tracking-widest text-xs rounded-sm" data-filter="Games">Games</button>
+        <button class="filter-btn px-6 py-2 uppercase tracking-widest text-xs rounded-sm" data-filter="Other">Other</button>
       </div>
 
-      <div class="filters" id="filterButtons">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="classes">Classes</button>
-        <button class="filter-btn" data-filter="tools">Tech Tools</button>
-        <button class="filter-btn" data-filter="resources">Resources</button>
+      <!-- Gallery Grid -->
+      <div id="gallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Projects injected via JS -->
       </div>
+    </section>
 
-      <button class="add-btn" id="openModalBtn">+ Add Site</button>
-    </div>
+    <footer class="mt-20 text-center text-[#8b79a5] text-xs pb-8 border-t border-[#2f1745] pt-8">
+      <p>© Nati's CS Portfolio. Crafted in the void.</p>
+    </footer>
 
-    <!-- =====================================================================
-         SITES GRID
-         HOW TO ADD NEW SITES PERMANENTLY IN HTML:
-         Copy any <a class="card" ...>...</a> block below and paste it inside
-         <main class="grid" id="sitesGrid">.
-         Available data-color options: pink, cyan, purple, gold, lime
-         Available data-category options: classes, tools, resources
-    ====================================================================== -->
-    <main class="grid" id="sitesGrid">
+  </main>
 
-      <!-- Card 1 -->
-      <a href="https://classroom.google.com" target="_blank" rel="noopener" class="card" data-category="classes" data-color="pink">
-        <div>
-          <div class="card-top">
-            <div class="icon-box">🪩</div>
-            <span class="tag">Classes</span>
+  <script>
+    /* ==========================================
+       PROJECT DATA (THE GRIMOIRE)
+       ========================================== */
+    const projects = [
+      {
+        title: "Arcane Game 1",
+        category: "Games",
+        url: "https://itsnati0926.github.io/portfolio/game1.html",
+        desc: "A dark, interactive web experience exploring the unknown.",
+        date: "Summoned: 2024",
+        iconPath: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+      },
+      {
+        title: "Coven Sim 1",
+        category: "Sims",
+        url: "https://itsnati0926.github.io/portfolio/sim1.html",
+        desc: "Simulation of mystical environments and chaotic forces.",
+        date: "Summoned: 2024",
+        iconPath: "M12 2a10 10 0 1 0 10 10H12V2z M12 2a10 10 0 0 1 10 10h-10V2z"
+      },
+      {
+        title: "Ritual Sim 2",
+        category: "Sims",
+        url: "https://itsnati0926.github.io/portfolio/sim2.html",
+        desc: "Advanced procedural generation of gothic architectures.",
+        date: "Summoned: 2024",
+        iconPath: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+      }
+    ];
+
+    /* ==========================================
+       GALLERY RENDERING & FILTERING
+       ========================================== */
+    const gallery = document.getElementById('gallery');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    function renderGallery(filterCategory) {
+      gallery.innerHTML = '';
+      
+      const filtered = filterCategory === 'All' 
+        ? projects 
+        : projects.filter(p => p.category === filterCategory);
+
+      if (filtered.length === 0) {
+        gallery.innerHTML = '<p class="col-span-full text-center text-[#8b79a5] italic py-10">No artifacts found in this category.</p>';
+        return;
+      }
+
+      filtered.forEach(proj => {
+        const card = document.createElement('a');
+        card.href = proj.url;
+        card.target = "_blank"; // Opens in new tab
+        card.className = "spell-card block p-6 rounded-sm group cursor-pointer decoration-none flex flex-col h-full";
+        
+        card.innerHTML = `
+          <!-- Image Placeholder -->
+          <div class="h-48 w-full mb-5 rounded-sm border border-[#2f1745] bg-gradient-to-br from-[#160c1f] to-[#121111] flex items-center justify-center relative overflow-hidden group-hover:border-[#5f02d1] transition-all duration-500 shadow-[inset_0_0_20px_rgba(47,23,69,0.5)] group-hover:shadow-[inset_0_0_30px_rgba(95,2,209,0.4)]">
+            <!-- Grid pattern overlay -->
+            <div class="absolute inset-0 opacity-20 mix-blend-overlay" style="background-image: radial-gradient(var(--violet) 1px, transparent 1px); background-size: 10px 10px;"></div>
+            <!-- Arcane Icon -->
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="relative z-10 opacity-60 group-hover:opacity-100 group-hover:scale-125 group-hover:drop-shadow-[0_0_10px_var(--violet)] transition-all duration-500">
+               <path d="${proj.iconPath || 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'}"/>
+            </svg>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#121111] to-transparent opacity-80"></div>
           </div>
-          <h2>Google Classroom</h2>
-          <p>Daily assignments, announcements, syllabi, and classwork streams for all periods.</p>
-        </div>
-        <div class="card-footer">
-          <span>Launch Portal</span>
-          <span class="arrow">→</span>
-        </div>
-      </a>
 
-      <!-- Card 2 -->
-      <a href="https://github.com" target="_blank" rel="noopener" class="card" data-category="tools" data-color="cyan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box">💻</div>
-            <span class="tag">Tech Tools</span>
+          <div class="text-[#5f02d1] text-[10px] font-bold uppercase tracking-widest mb-3 border-b border-[#2f1745] pb-2 inline-block">
+            [ ${proj.category} ]
           </div>
-          <h2>Code & Repositories</h2>
-          <p>Starter templates, student web builds, and interactive coding projects.</p>
-        </div>
-        <div class="card-footer">
-          <span>Open Workspace</span>
-          <span class="arrow">→</span>
-        </div>
-      </a>
+          <h3 class="text-2xl font-bold mb-2 text-white group-hover:text-[#5f02d1] transition-colors gothic-text blood-glow">
+            ${proj.title}
+          </h3>
+          <p class="text-[#8b79a5] text-sm mb-6 flex-grow">
+            ${proj.desc}
+          </p>
+          <div class="flex justify-between items-end pt-4 border-t border-[#2f1745] group-hover:border-[#4a1e1c] transition-colors mt-auto">
+            <span class="text-[10px] text-[#8b79a5] font-bold uppercase tracking-wider">${proj.date}</span>
+            <span class="text-[#5f02d1] text-lg font-bold group-hover:translate-x-2 group-hover:text-[#4a1e1c] transition-all">Summon →</span>
+          </div>
+        `;
+        gallery.appendChild(card);
+      });
+    }
 
-      <!-- Card 3 -->
-      <a href="https://www.bostonpublicschools.org/techboston" target="_blank" rel="noopener" class="card" data-category="resources" data-color="gold">
-        <div>
+    // Filter Logic
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Reset active state
+        filterBtns.forEach(b => b.classList.remove('active'));
+        // Set new active state
+        btn.classList.add('active');
+        // Re-render
+        renderGallery(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // Initial render
+    renderGallery('All');
+
+    /* ==========================================
+       FLOATING EMBERS ANIMATION EFFECT
+       ========================================== */
+    function createEmber() {
+      const container = document.getElementById('ember-container');
+      const ember = document.createElement('div');
+      
+      // Randomize ember properties
+      const isBlood = Math.random() > 0.5;
+      ember.classList.add('ember');
+      if (isBlood) ember.classList.add('blood');
+
+      // Random left position (0 to 100vw)
+      ember.style.left = Math.random() * 100 + 'vw';
+      
+      // Random animation duration (5s to 15s)
+      const duration = Math.random() * 10 + 5;
+      ember.style.animationDuration = duration + 's';
+      
+      // Random delay
+      ember.style.animationDelay = Math.random() * 5 + 's';
+      
+      // Random size (2px to 6px)
+      const size = Math.random() * 4 + 2;
+      ember.style.width = size + 'px';
+      ember.style.height = size + 'px';
+
+      container.appendChild(ember);
+
+      // Remove element after animation completes to keep DOM clean
+      setTimeout(() => {
+        ember.remove();
+      }, (duration + 5) * 1000);
+    }
+
+    // Generate embers continuously
+    setInterval(createEmber, 300);
+    
+    // Initial burst
+    for(let i=0; i<20; i++) {
+      setTimeout(createEmber, Math.random() * 2000);
+    }
+  </script>
+</body>
+</html>
