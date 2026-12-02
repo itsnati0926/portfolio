@@ -57,10 +57,9 @@
             opacity: 0.8;
         }
 
-        #homeBtn {
+        #homeBtn, #fullscreenBtn {
             position: absolute;
             top: 15px;
-            left: 15px;
             background-color: #030100;
             color: #7502d9;
             border: 2px solid #420b09;
@@ -70,14 +69,23 @@
             font-weight: bold;
             cursor: pointer;
             z-index: 10;
-            display: none; /* hidden by default */
             box-shadow: 0 0 8px #7502d9, inset 0 0 5px #420b09;
             text-shadow: 1px 1px #000;
             letter-spacing: 1px;
             transition: all 0.2s ease-in-out;
         }
 
-        #homeBtn:hover {
+        #homeBtn {
+            left: 15px;
+            display: none; /* hidden by default */
+        }
+
+        #fullscreenBtn {
+            right: 15px;
+            display: block; /* always visible */
+        }
+
+        #homeBtn:hover, #fullscreenBtn:hover {
             background-color: #420b09;
             color: #eaf5bf;
             box-shadow: 0 0 12px #eaf5bf;
@@ -102,6 +110,7 @@
         <canvas id="gameCanvas" width="400" height="600"></canvas>
         <div class="scanlines"></div>
         <button id="homeBtn">[ HOME ]</button>
+        <button id="fullscreenBtn">[ FULLSCREEN ]</button>
     </div>
 
     <div id="instructions">
@@ -130,6 +139,7 @@
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
         const homeBtn = document.getElementById("homeBtn");
+        const fullscreenBtn = document.getElementById("fullscreenBtn");
 
         // Requested Palette
         const COLOR_BG = "#030100";
@@ -444,6 +454,17 @@
             player.y = canvas.height / 2; // Reset player position
             player.velocity = 0;
             score = 0;
+        });
+
+        // Fullscreen Button Click Listener
+        fullscreenBtn.addEventListener("click", () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
         });
 
         // Initialize the game loop
