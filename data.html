@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://tbaria.com/projects/persist.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Its nat</title>
@@ -254,6 +253,69 @@
         .sync-status.warn {
             color: #f0b8b8;
         }
+
+        /* Auth Panel Styles */
+        #auth-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+        .auth-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 100%;
+            max-width: 250px;
+        }
+        .auth-input-group input {
+            background: var(--coven);
+            border: 1px solid var(--dried-blood);
+            color: var(--text-light);
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            padding: 8px;
+            outline: none;
+            border-radius: 4px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .auth-input-group input:focus {
+            border-color: var(--violet);
+            box-shadow: 0 0 10px rgba(95, 2, 209, 0.5);
+        }
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        .auth-msg {
+            font-size: 0.85rem;
+            color: #f0b8b8;
+            min-height: 1.2em;
+        }
+        .auth-hint {
+            font-size: 0.75rem;
+            color: #8b79a5;
+            font-style: italic;
+        }
+        .logout-btn-container {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+        }
+        .logout-btn-container button {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            background: transparent;
+            border: 1px solid var(--amethyst);
+        }
+        .logout-btn-container button:hover {
+            border-color: #f0b8b8;
+            color: #f0b8b8;
+            box-shadow: none;
+        }
     </style>
 </head>
 <body>
@@ -266,10 +328,29 @@
 
     <!-- UI Overlay -->
     <div class="controls">
+        <div class="logout-btn-container" id="logout-container" style="display: none;">
+            <button id="logout-btn">Log Out</button>
+        </div>
         <h1 class="title">Its nat</h1>
-        <p class="welcome-msg">que lo que manita .</p>
+        <p class="welcome-msg" id="welcome-msg">que lo que manita .</p>
         
-        <div class="input-area">
+        <!-- Auth Panel -->
+        <div id="auth-panel">
+            <div class="auth-input-group">
+                <input type="text" id="auth-username" placeholder="Username" autocomplete="off">
+            </div>
+            <div class="auth-input-group">
+                <input type="password" id="auth-pin" placeholder="4-Digit PIN" maxlength="4" autocomplete="off" inputmode="numeric">
+                <span class="auth-hint">*Use a made-up PIN, not a real password!</span>
+            </div>
+            <div class="auth-msg" id="auth-msg" aria-live="polite"></div>
+            <div class="auth-buttons">
+                <button id="login-btn">Log In</button>
+                <button id="signup-btn">Sign Up</button>
+            </div>
+        </div>
+
+        <div class="input-area" id="main-app-panel" style="display: none;">
             <textarea id="note-input" placeholder="Scribble your dark thoughts here..."></textarea>
             <button id="add-btn">Add Note</button>
             <p id="sync-status" class="sync-status" aria-live="polite"></p>
@@ -296,8 +377,9 @@
             rotation: 'entry.000000005'  // Question 5: Rotation
         };
 
-        const LOCAL_STORAGE_KEY = 'its_nat_notes_backup_v1';
-        const DELETED_STORAGE_KEY = 'its_nat_deleted_notes_v1';
+        let currentUser = null;
+        const getLocalNotesKey = () => `its_nat_notes_${currentUser}`;
+        const getDeletedNotesKey = () => `its_nat_deleted_${currentUser}`;
 
         // --- Realistic Stars Logic ---
         const canvas = document.getElementById('star-canvas');
@@ -452,8 +534,9 @@
 
             // --- localStorage Backup & Hidden Notes Helpers ---
             function getLocalNotes() {
+                if (!currentUser) return [];
                 try {
-                    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    const raw = localStorage.getItem(getLocalNotesKey());
                     const parsed = raw ? JSON.parse(raw) : [];
                     return Array.isArray(parsed) ? parsed : [];
                 } catch (err) {
@@ -463,16 +546,18 @@
             }
 
             function saveLocalNotes(notes) {
+                if (!currentUser) return;
                 try {
-                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(notes));
+                    localStorage.setItem(getLocalNotesKey(), JSON.stringify(notes));
                 } catch (err) {
                     console.error('Could not save local backup:', err);
                 }
             }
 
             function getDeletedKeys() {
+                if (!currentUser) return new Set();
                 try {
-                    const raw = localStorage.getItem(DELETED_STORAGE_KEY);
+                    const raw = localStorage.getItem(getDeletedNotesKey());
                     const parsed = raw ? JSON.parse(raw) : [];
                     return new Set(Array.isArray(parsed) ? parsed : []);
                 } catch (err) {
@@ -481,11 +566,11 @@
             }
 
             function markKeyDeleted(key) {
-                if (!key) return;
+                if (!key || !currentUser) return;
                 try {
                     const deleted = getDeletedKeys();
                     deleted.add(key);
-                    localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify([...deleted]));
+                    localStorage.setItem(getDeletedNotesKey(), JSON.stringify([...deleted]));
                 } catch (err) {
                     console.error('Could not record hidden note:', err);
                 }
@@ -903,918 +988,101 @@
                 }, { passive: true });
             }
 
-            // Load saved notes from Google Sheets CSV (or localStorage backup) on page open
-            loadNotes();
-        });
-    </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-    <script src="https://tbaria.com/projects/persist.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Its nat</title>
-    
-    <!-- Google Fonts for handwriting and gothic UI text -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
-    
-    <style>
-        /* CSS Variables for strict color palette */
-        :root {
-            --void: #121111;
-            --coven: #160c1f;
-            --amethyst: #2f1745;
-            --violet: #5f02d1;
-            --dried-blood: #380707;
-            --maroon: #4a1e1c;
-            --text-light: #e0d6eb; /* Light grey/lavender for readability */
-        }
+            // --- Authentication Logic & Event Listeners ---
+            const authPanel = document.getElementById('auth-panel');
+            const mainAppPanel = document.getElementById('main-app-panel');
+            const logoutContainer = document.getElementById('logout-container');
+            const authUsername = document.getElementById('auth-username');
+            const authPin = document.getElementById('auth-pin');
+            const authMsg = document.getElementById('auth-msg');
+            const loginBtn = document.getElementById('login-btn');
+            const signupBtn = document.getElementById('signup-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const welcomeMsg = document.getElementById('welcome-msg');
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            /* Dark Witchy Ombre Gradient using your colors */
-            background: linear-gradient(135deg, var(--void) 0%, var(--coven) 25%, var(--amethyst) 50%, var(--maroon) 75%, var(--dried-blood) 100%);
-            font-family: 'Cinzel', serif;
-            color: var(--text-light);
-        }
+            // Clear error message on type
+            authUsername.addEventListener('input', () => authMsg.textContent = '');
+            authPin.addEventListener('input', () => authMsg.textContent = '');
 
-        /* Grunge Noise Texture Overlay */
-        .grunge-wall {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 2; /* Increased z-index to sit above stars */
-            opacity: 0.15;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-            mix-blend-mode: overlay;
-        }
-
-        /* Realistic Stars Layer */
-        #star-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 1; /* Sits between ombre background and grunge texture */
-            pointer-events: none;
-        }
-
-        /* UI Controls Layer */
-        .controls {
-            position: absolute;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 50;
-            background: rgba(18, 17, 17, 0.85);
-            border: 1px solid var(--amethyst);
-            padding: 20px 30px;
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(95, 2, 209, 0.2);
-            text-align: center;
-            backdrop-filter: blur(5px);
-            width: 90%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .title {
-            margin: 0;
-            font-size: 2.5rem;
-            color: #fff;
-            text-shadow: 0 0 10px var(--violet);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .welcome-msg {
-            margin: 0;
-            font-size: 1.1rem;
-            color: var(--violet);
-            font-style: italic;
-            letter-spacing: 1px;
-        }
-
-        .input-area {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        textarea {
-            width: 100%;
-            height: 80px;
-            background: var(--coven);
-            border: 1px solid var(--dried-blood);
-            color: var(--text-light);
-            font-family: 'Caveat', cursive;
-            font-size: 1.5rem;
-            padding: 10px;
-            resize: none;
-            box-sizing: border-box;
-            outline: none;
-            border-radius: 4px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-
-        textarea:focus {
-            border-color: var(--violet);
-            box-shadow: 0 0 10px rgba(95, 2, 209, 0.5);
-        }
-
-        button {
-            background: var(--maroon);
-            color: #fff;
-            border: 1px solid var(--dried-blood);
-            padding: 10px 20px;
-            font-family: 'Cinzel', serif;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-radius: 4px;
-            transition: all 0.3s ease;
-        }
-
-        button:hover {
-            background: var(--dried-blood);
-            border-color: var(--violet);
-            box-shadow: 0 0 15px rgba(95, 2, 209, 0.6);
-            transform: translateY(-2px);
-        }
-
-        /* Container for scattered notes */
-        #wall-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 10;
-        }
-
-        /* Sticky Note Styling */
-        .sticky-note {
-            position: absolute;
-            width: 340px;
-            min-height: 340px;
-            padding: 80px 55px 115px 55px; /* Adjust padding so text stays clear of the bottom trash can */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            box-sizing: border-box;
-            font-family: 'Caveat', cursive;
-            font-size: 1.5rem;
-            font-weight: bold;
-            line-height: 1.2;
-            color: #ffffff; /* Bright white text for maximum readability */
-            /* Added a glowing violet drop-shadow so the dark stars pop off the dark wall */
-            filter: drop-shadow(0px 0px 12px rgba(95, 2, 209, 0.8)) drop-shadow(5px 5px 10px rgba(0, 0, 0, 0.9));
-            /* Star Shape! */
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-            cursor: grab;
-            word-wrap: break-word;
-            /* Suble texture for the paper */
-            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-
-        .sticky-note:active {
-            cursor: grabbing;
-        }
-
-        /* Container for text inside the star to handle long rants */
-        .sticky-note-content {
-            max-height: 145px; /* Constrain to the star's center area */
-            width: 100%;
-            overflow-y: auto;
-            word-break: break-word;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none; /* IE/Edge */
-        }
-        
-        .sticky-note-content::-webkit-scrollbar {
-            display: none; /* Chrome/Safari */
-        }
-
-        /* Trash Can Delete Button at the Bottom of the Star */
-        .delete-btn {
-            position: absolute;
-            bottom: 108px; /* Sits cleanly inside the bottom center of the star above the notch */
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(22, 12, 31, 0.75); /* Dark coven color */
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #e0d6eb;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-            transition: all 0.3s ease;
-            opacity: 0.45; /* Subtly visible at the bottom, brightens on hover */
-        }
-
-        .sticky-note:hover .delete-btn {
-            opacity: 0.9;
-        }
-
-        .delete-btn:hover {
-            background: var(--dried-blood);
-            border-color: white;
-            color: white;
-            opacity: 1 !important;
-            box-shadow: 0 0 12px rgba(95, 2, 209, 0.8), 0 0 8px rgba(255, 255, 255, 0.6);
-            transform: translateX(-50%) scale(1.18);
-        }
-
-        /* Subtle Google Sheets / Local Backup Sync Status */
-        .sync-status {
-            margin: 2px 0 0;
-            min-height: 1.1em;
-            font-family: 'Cinzel', serif;
-            font-size: 0.72rem;
-            letter-spacing: 0.6px;
-            color: var(--text-light);
-            opacity: 0.85;
-        }
-        .sync-status.success {
-            color: #d8b4fe;
-            text-shadow: 0 0 8px rgba(95, 2, 209, 0.7);
-        }
-        .sync-status.warn {
-            color: #f0b8b8;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Realistic Stars Canvas -->
-    <canvas id="star-canvas"></canvas>
-
-    <!-- Background Texture -->
-    <div class="grunge-wall"></div>
-
-    <!-- UI Overlay -->
-    <div class="controls">
-        <h1 class="title">Its nat</h1>
-        <p class="welcome-msg">que lo que manita .</p>
-        
-        <div class="input-area">
-            <textarea id="note-input" placeholder="Scribble your dark thoughts here..."></textarea>
-            <button id="add-btn">Add Note</button>
-            <p id="sync-status" class="sync-status" aria-live="polite"></p>
-        </div>
-    </div>
-
-    <!-- Wall Area for Scattered Notes -->
-    <div id="wall-container"></div>
-
-    <script>
-        // ============================================================
-        // GOOGLE FORM & PUBLISHED GOOGLE SHEET CONFIGURATION
-        // Paste your URLs and entry IDs below. While left blank,
-        // Its nat automatically saves & loads with localStorage backup.
-        // ============================================================
-        const GOOGLE_FORM_ACTION_URL = ''; // e.g., 'https://docs.google.com/forms/d/e/XXXX/formResponse'
-        const GOOGLE_SHEET_CSV_URL = '';   // e.g., 'https://docs.google.com/spreadsheets/d/e/XXXX/pub?output=csv'
-
-        const FORM_FIELDS = {
-            noteText: 'entry.000000001', // Question 1: Note Text
-            color:    'entry.000000002', // Question 2: Star Color
-            posX:     'entry.000000003', // Question 3: Position X
-            posY:     'entry.000000004', // Question 4: Position Y
-            rotation: 'entry.000000005'  // Question 5: Rotation
-        };
-
-        const LOCAL_STORAGE_KEY = 'its_nat_notes_backup_v1';
-        const DELETED_STORAGE_KEY = 'its_nat_deleted_notes_v1';
-
-        // --- Realistic Stars Logic ---
-        const canvas = document.getElementById('star-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        let stars = [];
-        
-        // Shooting star state
-        let shootingStar = { active: false, x: 0, y: 0, speedX: 0, speedY: 0, opacity: 0 };
-
-        function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
-            initStars();
-        }
-
-        function initStars() {
-            stars = [];
-            // Create a dense starfield relative to screen size
-            const numStars = Math.floor((width * height) / 1200); 
-            for(let i = 0; i < numStars; i++) {
-                stars.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    radius: Math.random() * 1.2, // Tiny realistic sizes
-                    opacity: Math.random(),
-                    speed: (Math.random() * 0.02) + 0.005 // Gentle twinkle speed
-                });
-            }
-        }
-
-        function animateStars() {
-            ctx.clearRect(0, 0, width, height);
-            stars.forEach(star => {
-                // Twinkle effect by oscillating opacity
-                star.opacity += star.speed;
-                if(star.opacity > 1 || star.opacity < 0) {
-                    star.speed *= -1; // Reverse fade direction
+            // Enter key navigation
+            authUsername.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    authPin.focus();
                 }
+            });
+            authPin.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+
+            function setAuthError(msg) {
+                authMsg.textContent = msg;
+            }
+
+            function loginUser(username) {
+                currentUser = username;
+                localStorage.setItem('its_nat_active_user', username);
                 
-                ctx.beginPath();
-                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(224, 214, 235, ${Math.abs(star.opacity)})`; // Tinted slightly to your text-light color
-                ctx.fill();
+                authPanel.style.display = 'none';
+                mainAppPanel.style.display = 'flex';
+                logoutContainer.style.display = 'block';
+                welcomeMsg.textContent = `que lo que ${username} .`;
+                
+                // Clear inputs
+                authUsername.value = '';
+                authPin.value = '';
+                authMsg.textContent = '';
+                
+                loadNotes();
+            }
+
+            function logoutUser() {
+                currentUser = null;
+                localStorage.removeItem('its_nat_active_user');
+                
+                wallContainer.innerHTML = ''; // Clear the wall
+                
+                authPanel.style.display = 'flex';
+                mainAppPanel.style.display = 'none';
+                logoutContainer.style.display = 'none';
+                welcomeMsg.textContent = `que lo que manita .`;
+            }
+
+            loginBtn.addEventListener('click', () => {
+                const user = authUsername.value.trim();
+                const pin = authPin.value.trim();
+                
+                if (!user || !pin) return setAuthError('Enter username and PIN.');
+                
+                const savedPin = localStorage.getItem(`its_nat_user_${user}`);
+                if (!savedPin) return setAuthError('User not found. Try Sign Up.');
+                if (savedPin !== pin) return setAuthError('Incorrect PIN.');
+                
+                loginUser(user);
             });
 
-            // --- Crescent Moon Animation ---
-            // Position the moon in the top right, scaling slightly based on screen size
-            const moonX = width > 768 ? width * 0.85 : width * 0.75;
-            const moonY = height * 0.15;
-            const moonRadius = Math.min(width, height) * 0.08;
-
-            // Draw the glowing moon body
-            ctx.beginPath();
-            ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(224, 214, 235, 0.95)"; // Bright lavender/white
-            ctx.shadowBlur = 30;
-            ctx.shadowColor = "rgba(142, 100, 200, 0.4)"; // Soft witchy purple glow
-            ctx.fill();
-            ctx.shadowBlur = 0; // Reset shadow so it doesn't affect other drawings
-
-            // Cut out the dark side of the moon to create the crescent
-            // Using 'destination-out' erases the canvas, revealing your ombre wall behind it
-            // and accurately blocking any stars that are "behind" the moon!
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.beginPath();
-            // Offset the cutout circle to the top right to leave a bottom-left crescent
-            ctx.arc(moonX + (moonRadius * 0.35), moonY - (moonRadius * 0.25), moonRadius * 0.95, 0, Math.PI * 2);
-            ctx.fillStyle = "black"; // Color doesn't matter for destination-out
-            ctx.fill();
-            
-            // Reset composite operation back to normal for the shooting stars
-            ctx.globalCompositeOperation = 'source-over'; 
-
-            // --- Shooting Star Animation ---
-            if (shootingStar.active) {
-                shootingStar.x += shootingStar.speedX;
-                shootingStar.y += shootingStar.speedY;
-                shootingStar.opacity -= 0.015; // Fade out as it shoots
-
-                if (shootingStar.opacity > 0) {
-                    ctx.beginPath();
-                    const tailX = shootingStar.x - (shootingStar.speedX * 12);
-                    const tailY = shootingStar.y - (shootingStar.speedY * 12);
-                    
-                    // Create a bright gradient tail for the shooting star
-                    let gradient = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
-                    gradient.addColorStop(0, `rgba(255, 255, 255, ${Math.min(shootingStar.opacity, 1)})`);
-                    gradient.addColorStop(1, `rgba(255, 255, 255, 0)`);
-                    
-                    ctx.moveTo(shootingStar.x, shootingStar.y);
-                    ctx.lineTo(tailX, tailY);
-                    ctx.lineWidth = 2.5;
-                    ctx.strokeStyle = gradient;
-                    ctx.stroke();
-                } else {
-                    shootingStar.active = false;
-                }
-            } else if (Math.random() < 0.005) { // ~0.5% chance to spawn a new shooting star per frame
-                shootingStar.active = true;
-                shootingStar.x = Math.random() * width;
-                shootingStar.y = Math.random() * height * 0.4; // Spawn in the upper 40% of the screen
-                shootingStar.speedX = (Math.random() * 15 + 10) * (Math.random() > 0.5 ? 1 : -1); // Random left or right streak
-                shootingStar.speedY = Math.random() * 8 + 4; // Downward trajectory
-                shootingStar.opacity = 1.5; // Start extra bright
-            }
-
-            requestAnimationFrame(animateStars);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-        animateStars();
-        // --- End Stars Logic ---
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const addBtn = document.getElementById('add-btn');
-            const noteInput = document.getElementById('note-input');
-            const wallContainer = document.getElementById('wall-container');
-            const syncStatus = document.getElementById('sync-status');
-
-            // The witchy color palette for the notes (using your brightest colors for visibility)
-            const noteColors = [
-                '#5f02d1', // Electric Violet (pops the most!)
-                '#4a1e1c', // Maroon
-                '#2f1745'  // Amethyst Shadow
-            ];
-
-            // --- Configuration & Status Helpers ---
-            function isUrlConfigured(url) {
-                return typeof url === 'string' && url.trim().startsWith('http');
-            }
-
-            function isGoogleFormConfigured() {
-                return isUrlConfigured(GOOGLE_FORM_ACTION_URL);
-            }
-
-            function isGoogleSheetConfigured() {
-                return isUrlConfigured(GOOGLE_SHEET_CSV_URL);
-            }
-
-            function setStatus(message, tone = 'info') {
-                if (!syncStatus) return;
-                syncStatus.textContent = message;
-                syncStatus.classList.remove('success', 'warn');
-                if (tone === 'success' || tone === 'warn') {
-                    syncStatus.classList.add(tone);
-                }
-            }
-
-            // --- localStorage Backup & Hidden Notes Helpers ---
-            function getLocalNotes() {
-                try {
-                    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                    const parsed = raw ? JSON.parse(raw) : [];
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (err) {
-                    console.error('Could not read local backup:', err);
-                    return [];
-                }
-            }
-
-            function saveLocalNotes(notes) {
-                try {
-                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(notes));
-                } catch (err) {
-                    console.error('Could not save local backup:', err);
-                }
-            }
-
-            function getDeletedKeys() {
-                try {
-                    const raw = localStorage.getItem(DELETED_STORAGE_KEY);
-                    const parsed = raw ? JSON.parse(raw) : [];
-                    return new Set(Array.isArray(parsed) ? parsed : []);
-                } catch (err) {
-                    return new Set();
-                }
-            }
-
-            function markKeyDeleted(key) {
-                if (!key) return;
-                try {
-                    const deleted = getDeletedKeys();
-                    deleted.add(key);
-                    localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify([...deleted]));
-                } catch (err) {
-                    console.error('Could not record hidden note:', err);
-                }
-            }
-
-            // --- Safe RFC-4180 CSV Parser ---
-            // Handles commas, escaped quotes (""), and multi-line notes inside quotes
-            function parseCSV(csvText) {
-                const cleanText = csvText.replace(/^\uFEFF/, '');
-                const rows = [];
-                let row = [];
-                let current = '';
-                let inQuotes = false;
-
-                for (let i = 0; i < cleanText.length; i++) {
-                    const char = cleanText[i];
-                    const nextChar = cleanText[i + 1];
-
-                    if (char === '"') {
-                        if (inQuotes && nextChar === '"') {
-                            current += '"';
-                            i++; // Skip escaped quote
-                        } else {
-                            inQuotes = !inQuotes;
-                        }
-                    } else if (char === ',' && !inQuotes) {
-                        row.push(current);
-                        current = '';
-                    } else if ((char === '\r' || char === '\n') && !inQuotes) {
-                        if (char === '\r' && nextChar === '\n') {
-                            i++; // Treat CRLF as one line break
-                        }
-                        row.push(current);
-                        if (row.some(cell => cell.trim() !== '')) {
-                            rows.push(row);
-                        }
-                        row = [];
-                        current = '';
-                    } else {
-                        current += char;
-                    }
-                }
-
-                // Capture final row when CSV doesn't end with a trailing newline
-                if (current.length > 0 || row.length > 0) {
-                    row.push(current);
-                    if (row.some(cell => cell.trim() !== '')) {
-                        rows.push(row);
-                    }
-                }
-
-                return rows;
-            }
-
-            // --- Position & Color Defaults ---
-            function generateNoteStyle() {
-                const noteWidth = 340;
-                const noteHeight = 340;
-                const maxLeft = Math.max(0, window.innerWidth - noteWidth);
-                const maxTop = Math.max(0, window.innerHeight - noteHeight);
-
-                let randomX = Math.random() * maxLeft;
-                let randomY = Math.random() * maxTop;
-
-                // Avoid spawning directly behind the top-center input box when space allows
-                if (window.innerHeight > 620 && randomY < 240 && randomX > (window.innerWidth / 2 - 350) && randomX < (window.innerWidth / 2 + 100)) {
-                    randomY = 250 + Math.random() * Math.max(0, maxTop - 250);
-                }
-
-                return {
-                    color: noteColors[Math.floor(Math.random() * noteColors.length)],
-                    posX: maxLeft > 0 ? Number(((randomX / maxLeft) * 100).toFixed(1)) : 0,
-                    posY: maxTop > 0 ? Number(((randomY / maxTop) * 100).toFixed(1)) : 0,
-                    rotation: Number(((Math.random() * 24) - 12).toFixed(1))
-                };
-            }
-
-            // --- POST: Save New Note to Google Form (with localStorage backup) ---
-            async function saveNoteToGoogleForm(noteData) {
-                // Always keep a local backup copy
-                const backupNotes = getLocalNotes();
-                backupNotes.push(noteData);
-                saveLocalNotes(backupNotes);
-
-                if (!isGoogleFormConfigured()) {
-                    setStatus('Saved locally (paste Google Form URL to sync).', 'info');
-                    return;
-                }
-
-                const hasPlaceholderId = Object.values(FORM_FIELDS).some(id => id.startsWith('entry.00000000'));
-                if (hasPlaceholderId) {
-                    setStatus('Saved locally (replace entry.xxxxxx IDs in FORM_FIELDS).', 'warn');
-                    return;
-                }
-
-                const params = new URLSearchParams();
-                params.append(FORM_FIELDS.noteText, noteData.text);
-                params.append(FORM_FIELDS.color, noteData.color);
-                params.append(FORM_FIELDS.posX, String(noteData.posX));
-                params.append(FORM_FIELDS.posY, String(noteData.posY));
-                params.append(FORM_FIELDS.rotation, String(noteData.rotation));
-
-                try {
-                    setStatus('Sending star to Google Sheets...', 'info');
-                    await fetch(GOOGLE_FORM_ACTION_URL.trim(), {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-                        },
-                        body: params.toString()
-                    });
-                    setStatus('Star saved to Google Sheets!', 'success');
-                } catch (err) {
-                    console.error('Error submitting to Google Form:', err);
-                    setStatus('Offline — saved locally as backup.', 'warn');
-                }
-            }
-
-            // --- GET: Load Saved Notes from Published Google Sheet CSV ---
-            async function loadNotes() {
-                const deletedKeys = getDeletedKeys();
-
-                if (!isGoogleSheetConfigured()) {
-                    const localNotes = getLocalNotes();
-                    localNotes.forEach(noteData => {
-                        if (noteData && noteData.text && !deletedKeys.has(noteData.id)) {
-                            createStickyNote(noteData);
-                        }
-                    });
-                    setStatus(
-                        localNotes.length > 0
-                            ? `Loaded ${localNotes.length} local note(s) (add Sheet CSV URL to sync).`
-                            : 'Local mode (paste Google URLs to save online).',
-                        'info'
-                    );
-                    return;
-                }
-
-                try {
-                    setStatus('Loading stars from Google Sheets...', 'info');
-                    const separator = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?';
-                    const response = await fetch(`${GOOGLE_SHEET_CSV_URL.trim()}${separator}cacheBust=${Date.now()}`);
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
-                    const csvText = await response.text();
-                    const rows = parseCSV(csvText);
-
-                    // Clear existing wall before rendering fresh Sheet entries
-                    wallContainer.innerHTML = '';
-
-                    let loadedCount = 0;
-                    // Start at index 1 to skip the Google Sheet header row
-                    for (let i = 1; i < rows.length; i++) {
-                        const cols = rows[i];
-                        // Column 0 is Google's automatic Timestamp — use it only to form a unique local hide key
-                        const timestamp = (cols[0] || '').trim();
-                        const text = (cols[1] || '').trim();
-                        if (!text) continue;
-
-                        const noteKey = `sheet:${timestamp}|${text}`;
-                        if (deletedKeys.has(noteKey)) continue;
-
-                        const rawColor = (cols[2] || '').trim();
-                        const validColor = /^#[0-9a-fA-F]{3,8}$/.test(rawColor)
-                            ? rawColor
-                            : noteColors[Math.floor(Math.random() * noteColors.length)];
-
-                        const defaults = generateNoteStyle();
-                        const parsedX = parseFloat(cols[3]);
-                        const parsedY = parseFloat(cols[4]);
-                        const parsedRotation = parseFloat(cols[5]);
-
-                        createStickyNote({
-                            id: noteKey,
-                            text,
-                            color: validColor,
-                            posX: !Number.isNaN(parsedX) ? parsedX : defaults.posX,
-                            posY: !Number.isNaN(parsedY) ? parsedY : defaults.posY,
-                            rotation: !Number.isNaN(parsedRotation) ? parsedRotation : defaults.rotation,
-                            fromSheet: true
-                        });
-                        loadedCount++;
-                    }
-
-                    setStatus(`Synced ${loadedCount} star(s) from Google Sheets!`, 'success');
-                } catch (err) {
-                    console.error('Could not load Google Sheet CSV:', err);
-                    // Fallback to localStorage backup when offline or CSV URL fails
-                    const localNotes = getLocalNotes();
-                    localNotes.forEach(noteData => {
-                        if (noteData && noteData.text && !deletedKeys.has(noteData.id)) {
-                            createStickyNote(noteData);
-                        }
-                    });
-                    setStatus('Sheet unreachable — showing local backup notes.', 'warn');
-                }
-            }
-
-            addBtn.addEventListener('click', () => {
-                const text = noteInput.value.trim();
-
-                if (text !== '') {
-                    const style = generateNoteStyle();
-                    const noteData = {
-                        id: `local:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                        text,
-                        color: style.color,
-                        posX: style.posX,
-                        posY: style.posY,
-                        rotation: style.rotation,
-                        fromSheet: false
-                    };
-                    createStickyNote(noteData);
-                    saveNoteToGoogleForm(noteData);
-                    noteInput.value = ''; // Clear input after adding
-                }
+            signupBtn.addEventListener('click', () => {
+                const user = authUsername.value.trim();
+                const pin = authPin.value.trim();
+                
+                if (!user || !pin) return setAuthError('Enter username and PIN.');
+                if (!/^\d{4}$/.test(pin)) return setAuthError('PIN must be exactly 4 digits.');
+                
+                const savedPin = localStorage.getItem(`its_nat_user_${user}`);
+                if (savedPin) return setAuthError('Username already taken. Please Log In.');
+                
+                localStorage.setItem(`its_nat_user_${user}`, pin);
+                loginUser(user);
             });
 
-            // Allow Ctrl+Enter to submit
-            noteInput.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                    addBtn.click();
-                }
-            });
+            logoutBtn.addEventListener('click', logoutUser);
 
-            function createStickyNote(noteData) {
-                const text = noteData.text;
-                const note = document.createElement('div');
-                note.classList.add('sticky-note');
-                note.dataset.noteId = noteData.id || '';
-
-                // Wrap text to control overflow and dynamic size
-                const contentDiv = document.createElement('div');
-                contentDiv.classList.add('sticky-note-content');
-                contentDiv.textContent = text;
-
-                // Scale handwriting down for longer rants
-                if (text.length > 150) contentDiv.style.fontSize = '0.8rem';
-                else if (text.length > 80) contentDiv.style.fontSize = '1.1rem';
-                else if (text.length > 40) contentDiv.style.fontSize = '1.3rem';
-                else contentDiv.style.fontSize = '1.5rem';
-
-                note.appendChild(contentDiv);
-
-                // 1. Apply saved color (or fallback from witchy palette)
-                const noteColor = noteData.color || noteColors[Math.floor(Math.random() * noteColors.length)];
-                note.style.backgroundColor = noteColor;
-
-                // 2. Position note using saved percentage coordinates (keeps stars on screen across devices)
-                const noteWidth = 340;
-                const noteHeight = 340;
-                const maxLeft = Math.max(0, window.innerWidth - noteWidth);
-                const maxTop = Math.max(0, window.innerHeight - noteHeight);
-
-                const clampedX = Math.min(100, Math.max(0, Number(noteData.posX) || 0));
-                const clampedY = Math.min(100, Math.max(0, Number(noteData.posY) || 0));
-
-                note.style.left = `${(clampedX / 100) * maxLeft}px`;
-                note.style.top = `${(clampedY / 100) * maxTop}px`;
-
-                // 3. Apply saved messy rotation
-                const rotation = !Number.isNaN(Number(noteData.rotation)) ? Number(noteData.rotation) : 0;
-                note.style.transform = `rotate(${rotation}deg)`;
-
-                // 4. Add the Trash Can delete button at the bottom of the star
-                const deleteBtn = document.createElement('button');
-                deleteBtn.classList.add('delete-btn');
-                deleteBtn.setAttribute('aria-label', 'Delete note');
-                deleteBtn.title = 'Throw away';
-                deleteBtn.innerHTML = `
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="3 6 5 6 21 6"></polyline>
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                    </svg>
-                `;
-
-                deleteBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    note.remove();
-
-                    // Remove from localStorage backup
-                    if (noteData.id) {
-                        const filtered = getLocalNotes().filter(n => n.id !== noteData.id);
-                        saveLocalNotes(filtered);
-                    }
-
-                    // Google Forms cannot delete Sheet rows, so hide Sheet notes locally on this device
-                    if (noteData.fromSheet && noteData.id) {
-                        markKeyDeleted(noteData.id);
-                        setStatus('Hidden locally (delete row in Sheet to remove for everyone).', 'info');
-                    } else {
-                        setStatus('Note tossed away.', 'info');
-                    }
-                });
-                deleteBtn.addEventListener('mousedown', (e) => e.stopPropagation());
-                deleteBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
-
-                note.appendChild(deleteBtn);
-
-                // 5. Make the star note draggable (Mouse & Touch)
-                makeDraggable(note, noteData.id);
-
-                // 6. Stick it on the wall!
-                wallContainer.appendChild(note);
+            // Check active session on load
+            const activeSession = localStorage.getItem('its_nat_active_user');
+            if (activeSession) {
+                loginUser(activeSession);
             }
-
-            let highestZ = 15;
-
-            /**
-             * Enables mouse and touch dragging for a star sticky note,
-             * brings the active note to the front, and persists updated
-             * coordinates for local backup notes when dragging ends.
-             */
-            function makeDraggable(el, noteId) {
-                let isDragging = false;
-                let hasMoved = false;
-                let startX = 0;
-                let startY = 0;
-                let initialLeft = 0;
-                let initialTop = 0;
-
-                const noteWidth = 340;
-                const noteHeight = 340;
-
-                // Persist dragged position as percentages in localStorage backup
-                const persistPosition = () => {
-                    if (!noteId || !hasMoved) return;
-                    const notes = getLocalNotes();
-                    const idx = notes.findIndex(n => n.id === noteId);
-                    if (idx === -1) return;
-
-                    const maxLeft = Math.max(0, window.innerWidth - noteWidth);
-                    const maxTop = Math.max(0, window.innerHeight - noteHeight);
-                    const currentLeft = parseFloat(el.style.left) || 0;
-                    const currentTop = parseFloat(el.style.top) || 0;
-
-                    const clampedLeft = Math.min(maxLeft, Math.max(0, currentLeft));
-                    const clampedTop = Math.min(maxTop, Math.max(0, currentTop));
-
-                    notes[idx].posX = maxLeft > 0 ? Number(((clampedLeft / maxLeft) * 100).toFixed(1)) : 0;
-                    notes[idx].posY = maxTop > 0 ? Number(((clampedTop / maxTop) * 100).toFixed(1)) : 0;
-                    saveLocalNotes(notes);
-                };
-
-                const onMouseMove = (e) => {
-                    onMove(e.clientX, e.clientY);
-                };
-
-                const onTouchMove = (e) => {
-                    if (e.touches.length === 1) {
-                        onMove(e.touches[0].clientX, e.touches[0].clientY);
-                    }
-                };
-
-                const onStart = (clientX, clientY) => {
-                    isDragging = true;
-                    hasMoved = false;
-                    highestZ++;
-                    el.style.zIndex = highestZ;
-                    startX = clientX;
-                    startY = clientY;
-                    initialLeft = parseFloat(el.style.left) || 0;
-                    initialTop = parseFloat(el.style.top) || 0;
-
-                    // Attach global move/end listeners only while dragging
-                    document.addEventListener('mousemove', onMouseMove);
-                    document.addEventListener('mouseup', onEnd);
-                    document.addEventListener('touchmove', onTouchMove, { passive: true });
-                    document.addEventListener('touchend', onEnd);
-                    document.addEventListener('touchcancel', onEnd);
-                };
-
-                const onMove = (clientX, clientY) => {
-                    if (!isDragging) return;
-                    const dx = clientX - startX;
-                    const dy = clientY - startY;
-                    if (dx !== 0 || dy !== 0) {
-                        hasMoved = true;
-                    }
-                    el.style.left = `${initialLeft + dx}px`;
-                    el.style.top = `${initialTop + dy}px`;
-                };
-
-                const onEnd = () => {
-                    if (!isDragging) return;
-                    isDragging = false;
-
-                    // Clean up global listeners after drag completes
-                    document.removeEventListener('mousemove', onMouseMove);
-                    document.removeEventListener('mouseup', onEnd);
-                    document.removeEventListener('touchmove', onTouchMove);
-                    document.removeEventListener('touchend', onEnd);
-                    document.removeEventListener('touchcancel', onEnd);
-
-                    persistPosition();
-                };
-
-                // Mouse drag trigger (ignoring clicks on the trash can button)
-                el.addEventListener('mousedown', (e) => {
-                    if (e.target.closest('.delete-btn')) return;
-                    onStart(e.clientX, e.clientY);
-                });
-
-                // Touch drag trigger for mobile and tablet
-                el.addEventListener('touchstart', (e) => {
-                    if (e.target.closest('.delete-btn')) return;
-                    if (e.touches.length === 1) {
-                        onStart(e.touches[0].clientX, e.touches[0].clientY);
-                    }
-                }, { passive: true });
-            }
-
-            // Load saved notes from Google Sheets CSV (or localStorage backup) on page open
-            loadNotes();
         });
     </script>
 </body>
